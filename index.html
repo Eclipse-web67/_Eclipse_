@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,6 +58,7 @@ html{scroll-behavior:smooth}
 #prog{position:fixed;left:0;right:0;top:0;height:3px;z-index:30;background:#fff;transform:scaleX(0);transform-origin:left}
 
 /* ---------- hero ---------- */
+.hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.55) 45%,transparent);pointer-events:none;z-index:-1}
 .hero{min-height:100vh;min-height:100svh;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:5.5rem 1rem 2.6rem}
 h1{font:800 clamp(3.6rem,18vw,10.5rem)/.9 var(--display);margin:0;letter-spacing:-.02em;text-shadow:0 0 50px rgba(0,0,0,.8)}
 .tag{font-size:1.15rem;color:#ececec;text-shadow:0 1px 14px #000;max-width:30ch;margin:1rem auto 1.5rem}
@@ -71,24 +73,12 @@ h1{font:800 clamp(3.6rem,18vw,10.5rem)/.9 var(--display);margin:0;letter-spacing
 .js .hero-text>*{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
 .js .hero-text>:nth-child(1){animation-delay:.35s}.js .hero-text>:nth-child(2){animation-delay:.5s}.js .hero-text>:nth-child(3){animation-delay:.65s}
 .hero-text{will-change:transform,opacity}
-.js .reveal{opacity:0;transform:translate3d(calc(var(--dx,0)*56px),var(--dy,32px),0) scale(.985);transition:opacity .72s cubic-bezier(.22,.8,.25,1),transform .72s cubic-bezier(.22,.8,.25,1);will-change:opacity,transform}
+.js .reveal{opacity:0;transform:translate3d(calc(var(--dx,0)*80px),var(--dy,48px),0) scale(.97);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .js .reveal.in{opacity:1;transform:none}
 .js .split .w>span{transform:translate3d(0,118%,0)}
-.js .split.in .w>span{transform:none;transition:transform .68s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*.055s + .06s)}
+.js .split.in .w>span{transform:none;transition:transform .85s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*.07s + .12s)}
 .js .reveal .roster li,.js .reveal .rules li,.js .reveal dl div,.js .reveal .results li,.js .reveal .faq details{opacity:0;transform:translate3d(0,14px,0)}
-.js .reveal.in .roster li,.js .reveal.in .rules li,.js .reveal.in dl div,.js .reveal.in .results li,.js .reveal.in .faq details{opacity:1;transform:none;transition:opacity .48s ease calc(.18s + var(--i,0)*.055s),transform .48s ease calc(.18s + var(--i,0)*.055s),background .25s}
-
-/* ---------- richer scroll choreography ---------- */
-.js .split{opacity:0;transform:translate3d(0,18px,0);transition:opacity .55s ease,transform .65s cubic-bezier(.2,.8,.2,1)}
-.js .split.in{opacity:1;transform:none}
-.js .card.reveal{transform:translate3d(0,58px,0) scale(.94) rotateX(7deg);transform-origin:center bottom;transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*.13s)}
-.js .card.reveal.in{opacity:1;transform:translate3d(0,0,0) scale(1) rotateX(0)}
-.js .stats div{opacity:0;transform:translate3d(0,22px,0);transition:opacity .55s ease,transform .65s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*.12s)}
-.js .stats.in div{opacity:1;transform:none}
-.js .panel.reveal>p,.js .panel.reveal>dl{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(.12s + var(--i,0)*.1s)}
-.js .panel.reveal.in>p,.js .panel.reveal.in>dl{opacity:1;transform:none}
-.js .track{will-change:transform}
-@media(prefers-reduced-motion:reduce){.js .split,.js .card.reveal,.js .stats div,.js .panel.reveal>p,.js .panel.reveal>dl{opacity:1;transform:none;transition:none}}
+.js .reveal.in .roster li,.js .reveal.in .rules li,.js .reveal.in dl div,.js .reveal.in .results li,.js .reveal.in .faq details{opacity:1;transform:none;transition:opacity .6s ease calc(.4s + var(--i,0)*.08s),transform .6s ease calc(.4s + var(--i,0)*.08s),background .25s}
 
 /* ---------- sections ---------- */
 section{padding:7rem 0;position:relative;z-index:1}
@@ -172,7 +162,6 @@ button.btn{border:0;cursor:pointer;font-family:var(--body);font-size:1rem}
 .foot nav a:hover{color:#fff;text-decoration:underline}
 footer .fine{margin:0;padding:1rem 1rem 3rem}
 footer .fine a{margin-left:.6rem}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:700px){
   .stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.14)}
   #apply{grid-template-columns:1fr}.foot{grid-template-columns:1fr 1fr}.foot>div{grid-column:1/-1}
@@ -342,9 +331,9 @@ footer .fine a{margin-left:.6rem}
     h.innerHTML=txt.split(' ').map(function(w,i){return '<span class="w" aria-hidden="true" style="--i:'+i+'"><span>'+w+'</span></span>'}).join(' ');});
   var rev=[].slice.call(document.querySelectorAll('.reveal,.split'));
   document.querySelectorAll('.reveal').forEach(function(el){var d=+el.dataset.from||0;el.style.setProperty('--dx',d);el.style.setProperty('--dy',d?'18px':'48px');
-    [].slice.call(el.querySelectorAll('.roster li,.rules li,dl div,.results li,.faq details,.card,.stats div,>p,>dl')).forEach(function(r,i){r.style.setProperty('--i',i)});});
+    [].slice.call(el.querySelectorAll('.roster li,.rules li,dl div,.results li,.faq details')).forEach(function(r,i){r.style.setProperty('--i',i)});});
   if('IntersectionObserver' in window&&!reduce){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.06,rootMargin:'0px 0px -3% 0px'});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.1,rootMargin:'0px 0px -6% 0px'});
     rev.forEach(function(el){io.observe(el)});
   }else rev.forEach(function(el){el.classList.add('in')});
 
@@ -365,7 +354,7 @@ footer .fine a{margin-left:.6rem}
   try{
     var cv=document.getElementById('gl'),gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});
     if(!gl)throw new Error('no webgl');
-    var dpr=Math.min(devicePixelRatio||1,innerWidth<700?1.35:1.75),W=1,H=1,PR=null,PXU=1,FOV=45*Math.PI/180;
+    var dpr=Math.min(devicePixelRatio||1,2),W=1,H=1,PR=null,PXU=1,FOV=45*Math.PI/180;
     var m4=function(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);};
     var mul=function(a,b){var o=new Float32Array(16);for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;};
     var Tr=function(x,y,z){var m=m4();m[12]=x;m[13]=y;m[14]=z;return m;};
@@ -506,17 +495,18 @@ footer .fine a{margin-left:.6rem}
     var y=scrollY,docH=Math.max(1,document.documentElement.scrollHeight-innerHeight);
     if(!reduce){
       I.p=clamp((t-.3)/3.2,0,1);I.p=I.p*I.p*(3-2*I.p);
-      var T=targetAt(y),a=1-Math.exp(-dt*15);for(var k in S0)S[k]+=(T[k]-S[k])*a;
-      var hp=clamp(y/(.62*vh),0,1);
+      var T=targetAt(y),a=1-Math.exp(-dt*9);for(var k in S0)S[k]+=(T[k]-S[k])*a;
+      var hp=clamp(y/(.55*vh),0,1);
       heroText.style.transform='translate3d(0,'+(-hp*110)+'px,0) scale('+(1-.06*hp)+')';heroText.style.opacity=String(1-hp*1.25);
       prog.style.transform='scaleX('+(y/docH)+')';
       var r=marq.getBoundingClientRect();track.style.transform='translate3d('+(-clamp((vh-r.top)/(vh+r.height),0,1)*45)+'%,0,0)';
     }
     if(scene)scene(t);
-    if(!reduce&&!document.hidden)requestAnimationFrame(frame);};
+    if(!reduce)requestAnimationFrame(frame);};
   requestAnimationFrame(frame);
-  document.addEventListener('visibilitychange',function(){if(!reduce&&!document.hidden){last=0;requestAnimationFrame(frame);}});
 })();
 </script>
 </body>
 </html>
+
+</body></html>
