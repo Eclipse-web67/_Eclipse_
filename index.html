@@ -24,12 +24,6 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 a{color:inherit}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-#eclipse-fallback{display:flex;position:fixed;inset:0;z-index:0;pointer-events:none;align-items:center;justify-content:center;overflow:hidden}
-#eclipse-fallback .eclipse-disc{position:relative;width:min(54vw,54vh);aspect-ratio:1;border-radius:50%;background:#020202;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 14px 5px rgba(255,255,255,.9),0 0 38px 15px rgba(255,255,255,.55),0 0 100px 35px rgba(255,255,255,.24),0 0 190px 70px rgba(255,255,255,.1)}
-#eclipse-fallback .eclipse-disc:before{content:"";position:absolute;inset:-18%;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.6) 12%,transparent 18% 34%,rgba(255,255,255,.32) 40%,transparent 46% 67%,rgba(255,255,255,.48) 73%,transparent 80%);filter:blur(15px);z-index:-1}
-html.webgl-ready #eclipse-fallback{display:none}
-html.eclipse-fallback #eclipse-fallback{display:flex}
-html.eclipse-fallback #gl{display:none}
 .wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem;position:relative;z-index:1}
 
 /* ---------- glass ---------- */
@@ -190,7 +184,6 @@ footer .fine a{margin-left:.6rem}
 <body id="top">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lenses"></defs></svg>
 <canvas id="gl" aria-hidden="true"></canvas>
-<div id="eclipse-fallback" aria-hidden="true"><div class="eclipse-disc"></div></div>
 <div id="prog"></div>
 
 <nav class="nav glass" aria-label="Main"><a href="#about">About</a><a href="#roster">Roster</a><a href="#rules">Rules</a><a href="#faq">FAQ</a><a class="cta-pill" href="#join">Join</a></nav>
@@ -370,7 +363,7 @@ footer .fine a{margin-left:.6rem}
   /* ---------- the eclipse: raw WebGL, no libraries ---------- */
   var S={gx:0,gy:.35,gs:1.55,ry:0,tilt:0,ring:0,cor:1,knot:0}, I={p:reduce?1:0}, mx=0,my=0,tx=0,ty=0, scene=null;
   try{
-    var cv=document.getElementById('gl'),gl=cv.getContext('webgl',{antialias:false,alpha:true,powerPreference:'high-performance'});
+    var cv=document.getElementById('gl'),gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});
     if(!gl)throw new Error('no webgl');
     var dpr=Math.min(devicePixelRatio||1,innerWidth<700?1.35:1.75),W=1,H=1,PR=null,PXU=1,FOV=45*Math.PI/180;
     var m4=function(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);};
@@ -459,7 +452,7 @@ footer .fine a{margin-left:.6rem}
       gl.bindBuffer(gl.ARRAY_BUFFER,s.buf);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);gl.drawArrays(gl.POINTS,0,s.n);};
     scene=function(t){var mob=innerWidth<700,asp=innerWidth/innerHeight,ge=S.gs*Math.min(1,asp*1.1),e=I.p;
       mx+=(tx-mx)*.07;my+=(ty-my)*.07;
-      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
       var V=Tr(0,0,-6.5),gx=S.gx*(mob?.25:1),gy=S.gy*(mob?.6:1),
           MVg=mul(V,mul(Tr(gx,gy,0),mul(Ry(S.ry*.35+mx*.45+Math.sin(t*.3)*.06),mul(Rx(my*.3+S.tilt),Sc(ge))))),
           MVb=mul(V,mul(Tr(gx,gy,0),mul(Ry(mx*.12+S.ry*.04),mul(Rx(my*.1),Sc(ge))))),
@@ -481,7 +474,7 @@ footer .fine a{margin-left:.6rem}
       if(S.ring*k>.01)ringSets.forEach(function(s,n){drawSet(s,mul(MVr,Ry(t*(.08+.04*n))),S.ring*k,K,0,1);});
       if(S.knot>.01)drawSet(knot,mul(V,mul(Tr(0,S.gy*(mob?.6:1),0),mul(Rx(t*.25),mul(Ry(t*.35+S.ry),Sc(S.gs*2.2))))),S.knot,dpr*1.2,0,0);
       drawSet(stars,mul(V,Ry(t*.012+S.ry*.05)),.8,dpr,0,0);};
-  }catch(err){scene=null;document.documentElement.classList.add("eclipse-fallback");console.error("Eclipse WebGL initialization failed:",err);}
+  }catch(err){scene=null;}
 
   /* ---------- scroll choreography: scroll position -> eclipse state, damped for a quick, smooth follow ---------- */
   var S0={gx:0,gy:.35,gs:1.55,ry:0,tilt:0,ring:0,cor:1,knot:0}, ST=[], vh=innerHeight;
@@ -519,7 +512,7 @@ footer .fine a{margin-left:.6rem}
       prog.style.transform='scaleX('+(y/docH)+')';
       var r=marq.getBoundingClientRect();track.style.transform='translate3d('+(-clamp((vh-r.top)/(vh+r.height),0,1)*45)+'%,0,0)';
     }
-    if(scene){try{scene(t);document.documentElement.classList.add("webgl-ready");}catch(err){scene=null;document.documentElement.classList.remove("webgl-ready");document.documentElement.classList.add("eclipse-fallback");console.error("Eclipse render failed:",err);}}
+    if(scene)scene(t);
     if(!reduce&&!document.hidden)requestAnimationFrame(frame);};
   requestAnimationFrame(frame);
   document.addEventListener('visibilitychange',function(){if(!reduce&&!document.hidden){last=0;requestAnimationFrame(frame);}});
