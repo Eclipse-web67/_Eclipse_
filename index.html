@@ -161,6 +161,7 @@ button.btn{border:0;cursor:pointer;font-family:var(--body);font-size:1rem}
 .foot nav a:hover{color:#fff;text-decoration:underline}
 footer .fine{margin:0;padding:1rem 1rem 3rem}
 footer .fine a{margin-left:.6rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:700px){
   .stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.14)}
   #apply{grid-template-columns:1fr}.foot{grid-template-columns:1fr 1fr}.foot>div{grid-column:1/-1}
@@ -353,7 +354,7 @@ footer .fine a{margin-left:.6rem}
   try{
     var cv=document.getElementById('gl'),gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});
     if(!gl)throw new Error('no webgl');
-    var dpr=Math.min(devicePixelRatio||1,2),W=1,H=1,PR=null,PXU=1,FOV=45*Math.PI/180;
+    var dpr=Math.min(devicePixelRatio||1,innerWidth<700?1.35:1.75),W=1,H=1,PR=null,PXU=1,FOV=45*Math.PI/180;
     var m4=function(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);};
     var mul=function(a,b){var o=new Float32Array(16);for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;};
     var Tr=function(x,y,z){var m=m4();m[12]=x;m[13]=y;m[14]=z;return m;};
@@ -501,8 +502,9 @@ footer .fine a{margin-left:.6rem}
       var r=marq.getBoundingClientRect();track.style.transform='translate3d('+(-clamp((vh-r.top)/(vh+r.height),0,1)*45)+'%,0,0)';
     }
     if(scene)scene(t);
-    if(!reduce)requestAnimationFrame(frame);};
+    if(!reduce&&!document.hidden)requestAnimationFrame(frame);};
   requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange',function(){if(!reduce&&!document.hidden){last=0;requestAnimationFrame(frame);}});
 })();
 </script>
 </body>
