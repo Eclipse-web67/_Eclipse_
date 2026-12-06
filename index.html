@@ -844,12 +844,12 @@ footer .fine{line-height:1.7}
       var vx=rnd()-.5,vy=rnd()-.5,vz=rnd()-.5,dt=vx*Tx+vy*Ty+vz*Tz;vx-=dt*Tx;vy-=dt*Ty;vz-=dt*Tz;var vl=Math.sqrt(vx*vx+vy*vy+vz*vz)||1,tr=.11*(.6+.4*rnd());
       kn.push(c0[0]*.36+vx/vl*tr,c0[1]*.36+vy/vl*tr,c0[2]*.36+vz/vl*tr,2,.5+.5*rnd());}
     var NK=kn.length/5;
-    // the knot's dots can re-form as the word __Eclipse__ (second target for the morph)
+    // the knot's dots can re-form as the word _Eclipse_ (second target for the morph)
     var textPts=function(){var cw=1400,ch=300,c=document.createElement('canvas');c.width=cw;c.height=ch;var x=c.getContext('2d');
       x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
       var fam=(document.fonts&&document.fonts.check&&document.fonts.check('800 100px "Bricolage Grotesque"'))?'"Bricolage Grotesque",Arial':'"Arial Black",Impact,Arial';
-      x.font='800 250px '+fam;var m=x.measureText('__Eclipse__').width;if(m>cw-70)x.font='800 '+Math.floor(250*(cw-70)/m)+'px '+fam;
-      x.fillText('__Eclipse__',cw/2,ch/2+8);var d=x.getImageData(0,0,cw,ch).data,px=[],X,Y;
+      x.font='800 250px '+fam;var m=x.measureText('_Eclipse_').width;if(m>cw-70)x.font='800 '+Math.floor(250*(cw-70)/m)+'px '+fam;
+      x.fillText('_Eclipse_',cw/2,ch/2+8);var d=x.getImageData(0,0,cw,ch).data,px=[],X,Y;
       for(Y=0;Y<ch;Y++)for(X=0;X<cw;X++)if(d[(Y*cw+X)*4+3]>128)px.push(X,Y);
       var o=new Float32Array(NK*3),q;
       for(q=0;q<NK;q++){if(px.length){var k2=(Math.floor(rnd()*px.length/2))*2;X=px[k2]+rnd()-.5;Y=px[k2+1]+rnd()-.5;}else{X=cw/2;Y=ch/2;}
