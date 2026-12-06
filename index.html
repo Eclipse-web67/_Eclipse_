@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if('scrollRestoration' in history)history.scrollRestoration='manual';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Eclipse – Rivals Clan</title>
 <meta name="description" content="Eclipse is a Rivals clan that plays when it counts. Meet the team, see our results and apply to join.">
@@ -580,17 +581,23 @@ footer .fine{line-height:1.7}
   fill('#storyList',CLAN.story.map(function(x){return '<li><b>'+esc(x.y)+'</b><h3>'+esc(x.t)+'</h3><p>'+esc(x.d)+'</p></li>'}).join(''));
   var de=document.documentElement;
   if('scrollRestoration' in history)history.scrollRestoration='manual';
-  // Reset instantly: the page's smooth-scroll CSS can otherwise animate the
-  // reset on Safari, making a refresh appear to jump or remain partway down.
+  // Safari may apply its saved scroll position after the first startup reset.
+  // Repeat the instant reset after pageshow/load so that restoration cannot win.
   var forcePageTop=function(){
     de.style.setProperty('scroll-behavior','auto','important');
-    scrollTo(0,0);
+    window.scrollTo(0,0);
     if(document.scrollingElement)document.scrollingElement.scrollTop=0;
-    requestAnimationFrame(function(){de.style.removeProperty('scroll-behavior');});
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){de.style.removeProperty('scroll-behavior');});
+    });
   };
-  forcePageTop();
-  addEventListener('load',forcePageTop,{once:true});
-  addEventListener('pageshow',forcePageTop);
+  var schedulePageTop=function(){
+    forcePageTop();
+    setTimeout(forcePageTop,120);
+  };
+  schedulePageTop();
+  addEventListener('load',schedulePageTop,{once:true});
+  addEventListener('pageshow',schedulePageTop);
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!reduce)de.classList.add('js');
   var glasses=[].slice.call(document.querySelectorAll('.glass'));
