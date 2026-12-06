@@ -580,7 +580,6 @@ footer .fine{line-height:1.7}
   fill('.roster',CLAN.roster.map(function(x,i){return '<li><span class="n">0'+(i+1)+'</span><span class="av" aria-hidden="true">'+esc(x.h.replace(/[^A-Za-z0-9 ]/g,'').split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase())+'</span><span class="h">'+esc(x.h)+'</span><span class="r">'+esc(x.r)+'</span></li>'}).join(''));
   fill('#storyList',CLAN.story.map(function(x){return '<li><b>'+esc(x.y)+'</b><h3>'+esc(x.t)+'</h3><p>'+esc(x.d)+'</p></li>'}).join(''));
   var de=document.documentElement;
-  if('scrollRestoration' in history)history.scrollRestoration='manual';
   // Safari may apply its saved scroll position after the first startup reset.
   // Repeat the instant reset after pageshow/load so that restoration cannot win.
   var forcePageTop=function(){
