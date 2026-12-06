@@ -73,7 +73,7 @@ h1{font:800 clamp(3.6rem,18vw,10.5rem)/.9 var(--display);margin:0;letter-spacing
 /* ---------- motion (CSS-driven, no libraries) ---------- */
 @keyframes rise{from{opacity:0;transform:translate3d(0,26px,0)}to{opacity:1;transform:none}}
 .js .hero-text>*{animation:rise .78s cubic-bezier(.2,.8,.2,1) both}
-.js .hero-text>:nth-child(1){animation-delay:3.45s}.js .hero-text>:nth-child(3){animation-delay:3.9s}.js .hero-text>:nth-child(4){animation-delay:4.05s}.js .nav{animation:navin .9s cubic-bezier(.2,.8,.2,1) 3.3s both}@keyframes navin{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translateX(-50%)}}
+.js .hero-text>:nth-child(1){animation-delay:3.3s}.js .hero-text>:nth-child(3){animation-delay:3.9s}.js .hero-text>:nth-child(4){animation-delay:4.05s}.js .nav{animation:navin .9s cubic-bezier(.2,.8,.2,1) 3.2s both}@keyframes navin{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translateX(-50%)}}
 .hero-text{will-change:transform,opacity}
 .js .reveal{opacity:0;transform:translate3d(calc(var(--dx,0)*30px),34px,0) scale(.975);transition:opacity .68s cubic-bezier(.2,.7,.2,1),transform .82s cubic-bezier(.16,.8,.2,1);will-change:opacity,transform}
 .js .reveal.in{opacity:1;transform:translate3d(0,0,0) scale(1);will-change:auto}
@@ -206,7 +206,7 @@ footer .fine a{margin-left:.6rem}
 .eyebrow{display:block;font:500 .8rem var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:.9rem}
 .eyebrow b{color:#fff;font-weight:700;margin-right:.7rem}
 .js .hero-text>h1{animation:none}
-.js h1 .l{display:inline-block;animation:rise 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(4.35s + var(--i)*.07s)}
+.js h1 .l{display:inline-block;animation:rise 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(3.4s + var(--i)*.07s)}
 .cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid rgba(255,255,255,.7);border-radius:50%;pointer-events:none;z-index:70;opacity:0;mix-blend-mode:difference;transition:width .25s,height .25s,margin .25s,background .25s,opacity .3s}
 .cur.on{opacity:1}
 .cur.big{width:64px;height:64px;margin:-32px 0 0 -32px;background:rgba(255,255,255,.9)}
