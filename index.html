@@ -580,7 +580,10 @@ footer .fine{line-height:1.7}
   fill('#storyList',CLAN.story.map(function(x){return '<li><b>'+esc(x.y)+'</b><h3>'+esc(x.t)+'</h3><p>'+esc(x.d)+'</p></li>'}).join(''));
   var de=document.documentElement;
   if('scrollRestoration' in history)history.scrollRestoration='manual';
-  if(!location.hash){scrollTo(0,0);addEventListener('load',function(){scrollTo(0,0)});}
+  // Always begin a fresh page load at the top, even when the URL contains a hash.
+  scrollTo(0,0);
+  addEventListener('load',function(){scrollTo(0,0)});
+  addEventListener('pageshow',function(){scrollTo(0,0)});
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!reduce)de.classList.add('js');
   var glasses=[].slice.call(document.querySelectorAll('.glass'));
