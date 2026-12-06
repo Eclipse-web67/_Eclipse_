@@ -895,12 +895,13 @@ footer .fine{line-height:1.7}
     addEventListener('pointerdown',function(e){if(e.pointerType==='touch')return;aim(e.clientX,e.clientY);PA=1;shock(e.clientX,e.clientY);});
     document.addEventListener('pointerleave',function(){PA=0;lmx=-1;});
     // touch: touch events keep firing while the page scrolls (pointer events get cancelled), so stars follow the finger mid-scroll
-    addEventListener('touchstart',function(e){var f0=e.touches[0];if(!f0)return;TS={x:f0.clientX,y:f0.clientY,lx:f0.clientX,ly:f0.clientY,t:performance.now(),m:0};aim(f0.clientX,f0.clientY);PA=1;mtrail=0;spark(f0.clientX,f0.clientY,14,.48,1.15);spark(f0.clientX,f0.clientY,7,.2,.75);},{passive:true});
+    addEventListener('touchstart',function(e){var f0=e.touches[0];if(!f0)return;TS={x:f0.clientX,y:f0.clientY,lx:f0.clientX,ly:f0.clientY,t:performance.now(),m:0};aim(f0.clientX,f0.clientY);PA=1;mtrail=0;spark(f0.clientX,f0.clientY,22,.58,1.25);spark(f0.clientX,f0.clientY,10,.22,.82);},{passive:true});
     addEventListener('touchmove',function(e){var f1=e.touches[0];if(!f1||!TS)return;aim(f1.clientX,f1.clientY);PA=1;
-      var ddx=f1.clientX-TS.lx,ddy=f1.clientY-TS.ly,tx0=f1.clientX-TS.x,ty0=f1.clientY-TS.y;
-      TS.m=Math.max(TS.m,Math.sqrt(tx0*tx0+ty0*ty0));TS.lx=f1.clientX;TS.ly=f1.clientY;mtrail+=Math.sqrt(ddx*ddx+ddy*ddy);
-      if(mtrail>7){var nn=Math.min(8,Math.floor(mtrail/7));mtrail-=nn*7;spark(f1.clientX,f1.clientY,nn,.34,1.05);}},{passive:true});
-    var tEnd=function(e){PA=0;tx=0;ty=0;if(e.type==='touchend'&&TS){var f2=e.changedTouches[0];if(f2){if(TS.m<12&&performance.now()-TS.t<420){shock(f2.clientX,f2.clientY);}else if(TS.m>28){spark(f2.clientX,f2.clientY,24,.62,1.2);spark(f2.clientX,f2.clientY,12,.28,.8);}}}TS=null;};
+      var ddx=f1.clientX-TS.lx,ddy=f1.clientY-TS.ly,dist=Math.sqrt(ddx*ddx+ddy*ddy),tx0=f1.clientX-TS.x,ty0=f1.clientY-TS.y;
+      TS.m=Math.max(TS.m,Math.sqrt(tx0*tx0+ty0*ty0));var steps=Math.min(7,Math.floor(dist/10));
+      for(var z=1;z<=steps;z++){var fz=z/steps;spark(TS.lx+ddx*fz,TS.ly+ddy*fz,2+(z%2),.38,1.12);}
+      mtrail+=dist;if(mtrail>18){mtrail=0;spark(f1.clientX,f1.clientY,3,.2,.8);}TS.lx=f1.clientX;TS.ly=f1.clientY;},{passive:true});
+    var tEnd=function(e){PA=0;tx=0;ty=0;if(e.type==='touchend'&&TS){var f2=e.changedTouches[0];if(f2){if(TS.m<12&&performance.now()-TS.t<420){shock(f2.clientX,f2.clientY);}else if(TS.m>28){spark(f2.clientX,f2.clientY,34,.72,1.3);spark(f2.clientX,f2.clientY,18,.32,.9);}}}TS=null;};
     addEventListener('touchend',tEnd,{passive:true});addEventListener('touchcancel',tEnd,{passive:true});
     var drawSet=function(s,MV,op,K,face,mask){gl.uniformMatrix4fv(UP.uMV,false,MV);gl.uniform1f(UP.uOp,op);gl.uniform1f(UP.uK,K);gl.uniform1f(UP.uFace,face);gl.uniform1f(UP.uMask,mask);
       gl.bindBuffer(gl.ARRAY_BUFFER,s.buf);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);gl.drawArrays(gl.POINTS,0,s.n);};
