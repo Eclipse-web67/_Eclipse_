@@ -26,7 +26,7 @@ body::after{display:none;content:"";position:fixed;inset:0;pointer-events:none;z
 a{color:inherit}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-.js #gl{animation:eclipse-arrive 2.8s cubic-bezier(.16,.75,.2,1) both;transform-origin:50% 48%}
+.js #gl{animation:eclipse-arrive 2.3s cubic-bezier(.16,.75,.2,1) both;transform-origin:50% 48%}
 @keyframes eclipse-arrive{0%{opacity:0;filter:blur(1.8px) brightness(.55);transform:scale(1.035)}52%{opacity:.9;filter:blur(.45px) brightness(1.16);transform:scale(1.012)}100%{opacity:1;filter:blur(0) brightness(1);transform:scale(1)}}
 .wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem;position:relative;z-index:1}
 
@@ -74,13 +74,13 @@ h1{font:800 clamp(3.6rem,18vw,10.5rem)/.9 var(--display);margin:0;letter-spacing
 
 /* ---------- motion (CSS-driven, no libraries) ---------- */
 @keyframes rise{from{opacity:0;transform:translate3d(0,26px,0)}to{opacity:1;transform:none}}
-.js .hero-text>*{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
-.js .hero-text>:nth-child(1){animation-delay:4.15s}.js .hero-text>:nth-child(3){animation-delay:4.7s}.js .hero-text>:nth-child(4){animation-delay:4.85s}.js .nav{animation:navin .9s cubic-bezier(.2,.8,.2,1) 4s both}@keyframes navin{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translateX(-50%)}}
+.js .hero-text>*{animation:rise .78s cubic-bezier(.2,.8,.2,1) both}
+.js .hero-text>:nth-child(1){animation-delay:3.45s}.js .hero-text>:nth-child(3){animation-delay:3.9s}.js .hero-text>:nth-child(4){animation-delay:4.05s}.js .nav{animation:navin .9s cubic-bezier(.2,.8,.2,1) 3.3s both}@keyframes navin{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translateX(-50%)}}
 .hero-text{will-change:transform,opacity}
-.js .reveal{opacity:0;transform:translate3d(calc(var(--dx,0)*30px),34px,0) scale(.975);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.16,.8,.2,1);will-change:opacity,transform}
+.js .reveal{opacity:0;transform:translate3d(calc(var(--dx,0)*30px),34px,0) scale(.975);transition:opacity .68s cubic-bezier(.2,.7,.2,1),transform .82s cubic-bezier(.16,.8,.2,1);will-change:opacity,transform}
 .js .reveal.in{opacity:1;transform:translate3d(0,0,0) scale(1);will-change:auto}
 .js .split .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
-.js .split .w>span{display:inline-block;transform:translate3d(0,125%,0);transition:transform .9s cubic-bezier(.16,.8,.2,1)}
+.js .split .w>span{display:inline-block;transform:translate3d(0,125%,0);transition:transform .72s cubic-bezier(.16,.8,.2,1)}
 .js .split.in .w>span{transform:translate3d(0,0,0);transition-delay:calc(var(--i,0)*.055s + .08s)}
 .js .reveal .roster li,.js .reveal .rules li,.js .reveal dl div,.js .reveal .results li,.js .reveal .faq details,.js .reveal .story li,.js .reveal .stats div,.js .reveal .sched div{opacity:0;transform:translate3d(0,18px,0) scale(.985)}
 .js .reveal.in .roster li,.js .reveal.in .rules li,.js .reveal.in dl div,.js .reveal.in .results li,.js .reveal.in .faq details,.js .reveal.in .story li,.js .reveal.in .stats div,.js .reveal.in .sched div{opacity:1;transform:translate3d(0,0,0) scale(1);transition:opacity .65s cubic-bezier(.2,.7,.2,1) calc(.16s + var(--i,0)*.065s),transform .75s cubic-bezier(.16,.8,.2,1) calc(.16s + var(--i,0)*.065s),background .25s}
@@ -920,13 +920,13 @@ footer .fine{line-height:1.7}
       var mpx=((mc[0]*PR[0]/-mc[2])*.5+.5)*W,mpy=((mc[1]*PR[5]/-mc[2])*.5+.5)*H;
       var k=1-S.knot,cpx=((ec[0]*PR[0]/-ec[2])*.5+.5)*W,cpy=((ec[1]*PR[5]/-ec[2])*.5+.5)*H,cor=Math.pow(e,3)*k*(1-clamp(S.sep/1.4,0,.85));
       // diamond ring: the flash sits on the sliver of sun that is still visible, opposite the moon
-      var fl=Math.max(0,1-Math.abs(e-.93)/.13);fl=fl*fl*(3-2*fl)*k;
+      var fl=Math.max(0,1-Math.abs(e-.93)/.12);fl=fl*fl*(3-2*fl)*k;
       gl.useProgram(pG);gl.disableVertexAttribArray(1);gl.enableVertexAttribArray(0);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
       gl.uniform2f(UG.uC,cpx,cpy);gl.uniform2f(UG.uMoon,mpx,mpy);gl.uniform1f(UG.uR,ge*S.cor*PXU/-ec[2]);gl.uniform1f(UG.uMR,mR);
       gl.uniform1f(UG.uCor,0);gl.uniform1f(UG.uPre,0);gl.uniform1f(UG.uFl,fl);gl.uniform1f(UG.uFa,Math.atan2(cpy-mpy,cpx-mpx)+.5);
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.useProgram(pP);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);
-      gl.uniformMatrix4fv(UP.uP,false,PR);gl.uniform1f(UP.uMoonZ,mc[2]);gl.uniform1f(UP.uT,t);gl.uniform1f(UP.uBurst,BURST+S.knot*(1-S.knot)*3.2+(e<.93?Math.exp(-Math.pow((e-.93)*6.8,2)):Math.pow(Math.max(0,1-(e-.93)/.14),2))*(reduce?0:3));
+      gl.uniformMatrix4fv(UP.uP,false,PR);gl.uniform1f(UP.uMoonZ,mc[2]);gl.uniform1f(UP.uT,t);gl.uniform1f(UP.uBurst,BURST+S.knot*(1-S.knot)*3.2+(e<.93?Math.exp(-Math.pow((e-.93)*7.2,2)):Math.pow(Math.max(0,1-(e-.93)/.15),2))*(reduce?0:3.8)+Math.exp(-Math.pow((e-.985)*18,2))*(reduce?0:1.15));
       gl.uniform1f(UP.uAsp,asp);if(RT0===-1)RT0=t;var ra=RP&&t-RT0<1.3?t-RT0:-1;gl.uniform3f(UP.uRip,RP?RP[0]:0,RP?RP[1]:0,ra);
       PS+=(PA-PS)*(1-Math.exp(-dts*(PA>PS?10:3.2)));gl.uniform3f(UP.uCur,LX,LY,PS);gl.uniform1f(UP.uFlow,0);gl.uniform3f(UP.uMoon,mpx,mpy,mR);gl.uniform1f(UP.uSoft,0);gl.uniform1f(UP.uScr,SC);gl.uniform4fv(UP.uTr,TR);gl.uniform1f(UP.uEch,0);
       var K=dpr*Math.min(2.2,Math.max(.5,Math.pow(ge/1.5,.9)));
@@ -1003,7 +1003,7 @@ footer .fine{line-height:1.7}
     if(SM.on){var cy0=scrollY,ny0=cy0+(SM.t-cy0)*(1-Math.exp(-dt*7));if(Math.abs(SM.t-ny0)<.5){ny0=SM.t;SM.on=false;}try{scrollTo({top:ny0,left:0,behavior:'instant'});}catch(x){scrollTo(0,ny0);}}
     var y=scrollY,docH=Math.max(1,document.documentElement.scrollHeight-innerHeight);
     if(!reduce){
-      I.p=clamp((t-.18)/5.2,0,1);I.p=I.p*I.p*I.p*(I.p*(I.p*6-15)+10);
+      I.p=clamp((t-.16)/4.6,0,1);I.p=I.p*I.p*I.p*(I.p*(I.p*6-15)+10);
       damp(YS,y,SM.on?.12:.24,dt);var ys=YS.p,T=targetAt(ys),a=1-Math.exp(-dt*14);for(var k in S0)S[k]+=(T[k]-S[k])*a;SC=clamp(ys/docH,0,1);RV+=(clamp(YS.v/8000,-1,1)*.03-RV)*(1-Math.exp(-dt*5));
       BURST+=(clamp(Math.abs(YS.v)/2200,0,1)-BURST)*(1-Math.exp(-dt*5));lastY=y;var hp=clamp(y/(.55*vh),0,1);cueEl.style.opacity=String(.8*(1-hp*3<0?0:1-hp*3));
       heroText.style.transform='translate3d(0,'+(-hp*110)+'px,0) scale('+(1-.06*hp)+')';heroText.style.opacity=String(1-hp*1.25);
