@@ -968,10 +968,10 @@ footer .fine{line-height:1.7}
         sec('#results',{gx:1.9,ry:3.1,tilt:-.06,sep:.5,roll:0}),
         sec('#story',{gx:0,gs:1.25,ry:3.5,tilt:0,sep:0,roll:0}),
         sec('#roster',{gx:-1.9,gs:.9,ry:3.9,tilt:.12,ring:1,sep:0,roll:0}),
-        sec('#rules',{gx:1.9,ry:4.7,tilt:-.08,cz:3.4,roll:0}),
-        sec('#faq',{gx:-1.9,ry:5.3,tilt:.1,ring:0,cz:0,roll:0}),
-        sec('#join',{gx:0,gy:0,gs:.6,ry:6.2,tilt:0,ring:0,knot:1,roll:0},.85,.35),
-        sec('.marquee',{gy:1.6,gs:.4,mor:1},.95,.15)];
+        sec('#rules',{gx:.9,ry:4.7,tilt:-.04,cz:2.8,roll:0},.95,.1),
+        sec('#faq',{gx:-.55,ry:5.3,tilt:.04,ring:0,cz:0,roll:0},.95,.1),
+        sec('#join',{gx:0,gy:0,gs:.72,ry:6.2,tilt:0,ring:0,knot:1,roll:0},.9,.2),
+        sec('.marquee',{gx:0,gy:.95,gs:.55,mor:1},.9,.12)];
     for(var q=1;q<ST.length;q++)if(ST[q].a<ST[q-1].b){ST[q].a=ST[q-1].b;ST[q].b=Math.max(ST[q].b,ST[q].a+.2*vh);}
     var maxY=document.documentElement.scrollHeight-vh,L=ST[ST.length-1];if(L.b>maxY-.3*vh){L.b=Math.max(maxY-.3*vh,L.a+40);}};
   var targetAt=function(y){var prev=S0,cur=S0;
