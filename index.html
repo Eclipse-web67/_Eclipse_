@@ -920,13 +920,13 @@ footer .fine{line-height:1.7}
       var mpx=((mc[0]*PR[0]/-mc[2])*.5+.5)*W,mpy=((mc[1]*PR[5]/-mc[2])*.5+.5)*H;
       var k=1-S.knot,cpx=((ec[0]*PR[0]/-ec[2])*.5+.5)*W,cpy=((ec[1]*PR[5]/-ec[2])*.5+.5)*H,cor=Math.pow(e,3)*k*(1-clamp(S.sep/1.4,0,.85));
       // diamond ring: the flash sits on the sliver of sun that is still visible, opposite the moon
-      var fl=Math.max(0,1-Math.abs(e-.93)/.105);fl=fl*fl*(3-2*fl)*k;
+      var fl=Math.max(0,1-Math.abs(e-.93)/.13);fl=fl*fl*(3-2*fl)*k;
       gl.useProgram(pG);gl.disableVertexAttribArray(1);gl.enableVertexAttribArray(0);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
       gl.uniform2f(UG.uC,cpx,cpy);gl.uniform2f(UG.uMoon,mpx,mpy);gl.uniform1f(UG.uR,ge*S.cor*PXU/-ec[2]);gl.uniform1f(UG.uMR,mR);
       gl.uniform1f(UG.uCor,0);gl.uniform1f(UG.uPre,0);gl.uniform1f(UG.uFl,fl);gl.uniform1f(UG.uFa,Math.atan2(cpy-mpy,cpx-mpx)+.5);
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.useProgram(pP);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);
-      gl.uniformMatrix4fv(UP.uP,false,PR);gl.uniform1f(UP.uMoonZ,mc[2]);gl.uniform1f(UP.uT,t);gl.uniform1f(UP.uBurst,BURST+S.knot*(1-S.knot)*3.2+(e<.93?Math.exp(-Math.pow((e-.93)*9,2)):Math.pow(Math.max(0,1-(e-.93)/.085),2))*(reduce?0:3));
+      gl.uniformMatrix4fv(UP.uP,false,PR);gl.uniform1f(UP.uMoonZ,mc[2]);gl.uniform1f(UP.uT,t);gl.uniform1f(UP.uBurst,BURST+S.knot*(1-S.knot)*3.2+(e<.93?Math.exp(-Math.pow((e-.93)*6.8,2)):Math.pow(Math.max(0,1-(e-.93)/.14),2))*(reduce?0:3));
       gl.uniform1f(UP.uAsp,asp);if(RT0===-1)RT0=t;var ra=RP&&t-RT0<1.3?t-RT0:-1;gl.uniform3f(UP.uRip,RP?RP[0]:0,RP?RP[1]:0,ra);
       PS+=(PA-PS)*(1-Math.exp(-dts*(PA>PS?10:3.2)));gl.uniform3f(UP.uCur,LX,LY,PS);gl.uniform1f(UP.uFlow,0);gl.uniform3f(UP.uMoon,mpx,mpy,mR);gl.uniform1f(UP.uSoft,0);gl.uniform1f(UP.uScr,SC);gl.uniform4fv(UP.uTr,TR);gl.uniform1f(UP.uEch,0);
       var K=dpr*Math.min(2.2,Math.max(.5,Math.pow(ge/1.5,.9)));
