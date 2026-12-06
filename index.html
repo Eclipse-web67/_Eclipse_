@@ -580,10 +580,17 @@ footer .fine{line-height:1.7}
   fill('#storyList',CLAN.story.map(function(x){return '<li><b>'+esc(x.y)+'</b><h3>'+esc(x.t)+'</h3><p>'+esc(x.d)+'</p></li>'}).join(''));
   var de=document.documentElement;
   if('scrollRestoration' in history)history.scrollRestoration='manual';
-  // Always begin a fresh page load at the top, even when the URL contains a hash.
-  scrollTo(0,0);
-  addEventListener('load',function(){scrollTo(0,0)});
-  addEventListener('pageshow',function(){scrollTo(0,0)});
+  // Reset instantly: the page's smooth-scroll CSS can otherwise animate the
+  // reset on Safari, making a refresh appear to jump or remain partway down.
+  var forcePageTop=function(){
+    de.style.setProperty('scroll-behavior','auto','important');
+    scrollTo(0,0);
+    if(document.scrollingElement)document.scrollingElement.scrollTop=0;
+    requestAnimationFrame(function(){de.style.removeProperty('scroll-behavior');});
+  };
+  forcePageTop();
+  addEventListener('load',forcePageTop,{once:true});
+  addEventListener('pageshow',forcePageTop);
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!reduce)de.classList.add('js');
   var glasses=[].slice.call(document.querySelectorAll('.glass'));
