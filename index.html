@@ -30,6 +30,7 @@ a{color:inherit}
 /* ---------- glass ---------- */
 .glass{
   position:relative;border-radius:28px;
+  -webkit-backdrop-filter:blur(18px) saturate(1.7) brightness(1.08);backdrop-filter:blur(18px) saturate(1.7) brightness(1.08);
   background:
         linear-gradient(150deg,rgba(255,255,255,.17),rgba(255,255,255,.02) 42%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.12)),
     rgba(8,8,10,.8);
@@ -379,8 +380,17 @@ h2{text-wrap:balance}
 <section id="join" class="join"><div class="wrap">
   <div class="panel glass wide reveal" data-from="0">
     <h2 class="split">Join Eclipse</h2>
-    <p>Hop into our Discord, say hi and tell us your rank and main role. A leader will reply within a couple of days.</p>
-    <div class="actions"><a class="btn" data-discord href="#join">Join our Discord</a><a class="btn ghost" href="#rules">Read the rules</a></div>
+    <p>Tell us a bit about you. We’ll build your application, you paste it in our Discord.</p>
+    <form id="apply" autocomplete="off">
+      <label>Name or gamertag<input name="name" required placeholder="YourName"></label>
+      <label>Discord<input name="discord" required placeholder="you#0000 or @you"></label>
+      <label>Current rank<input name="rank" placeholder="e.g. Gold II"></label>
+      <label>Main role<select name="role"><option>Vanguard</option><option>Duelist</option><option>Strategist</option><option>Flex</option></select></label>
+      <label class="full">Hours you can play per week<input name="hours" placeholder="e.g. 10"></label>
+      <label class="full">Anything else<textarea name="about" rows="3" placeholder="Why Eclipse?"></textarea></label>
+      <div class="actions full"><button class="btn" type="submit">Copy application</button><a class="btn ghost" data-discord href="#join">Open Discord</a></div>
+      <textarea class="out full" id="out" readonly hidden rows="6" aria-label="Your application"></textarea>
+    </form>
   </div>
 </div></section>
 </main>
