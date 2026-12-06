@@ -848,8 +848,12 @@ footer .fine{line-height:1.7}
     var textPts=function(){var cw=1400,ch=300,c=document.createElement('canvas');c.width=cw;c.height=ch;var x=c.getContext('2d');
       x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
       var fam=(document.fonts&&document.fonts.check&&document.fonts.check('800 100px "Bricolage Grotesque"'))?'"Bricolage Grotesque",Arial':'"Arial Black",Impact,Arial';
-      x.font='800 250px '+fam;var m=x.measureText('_Eclipse_').width;if(m>cw-70)x.font='800 '+Math.floor(250*(cw-70)/m)+'px '+fam;
-      x.fillText('_Eclipse_',cw/2,ch/2+8);var d=x.getImageData(0,0,cw,ch).data,px=[],X,Y;
+      x.font='800 250px '+fam;var fs=250,m=x.measureText('Eclipse').width;if(m>cw-220){fs=Math.floor(250*(cw-220)/m);x.font='800 '+fs+'px '+fam;m=x.measureText('Eclipse').width;}
+      x.fillText('Eclipse',cw/2,ch/2+8);
+      // Slim custom underscores keep the wordmark clean without changing its lettering.
+      var uw=fs*.38,uh=Math.max(3,fs*.022),uy=ch/2+fs*.43;
+      x.fillRect(cw/2-m/2-uw*.78,uy,uw,uh);x.fillRect(cw/2+m/2-uw*.22,uy,uw,uh);
+      var d=x.getImageData(0,0,cw,ch).data,px=[],X,Y;
       for(Y=0;Y<ch;Y++)for(X=0;X<cw;X++)if(d[(Y*cw+X)*4+3]>128)px.push(X,Y);
       var o=new Float32Array(NK*3),q;
       for(q=0;q<NK;q++){if(px.length){var k2=(Math.floor(rnd()*px.length/2))*2;X=px[k2]+rnd()-.5;Y=px[k2+1]+rnd()-.5;}else{X=cw/2;Y=ch/2;}
