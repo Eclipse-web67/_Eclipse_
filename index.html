@@ -590,6 +590,15 @@ img{max-width:100%}
  #account .account-tabs button{font-size:.88rem;padding:.65rem .45rem}
 }
 
+
+
+/* Signed-in profile shortcut in the top navigation */
+.account-link{gap:.55rem;padding:.38rem .85rem .38rem .42rem}
+.account-link-avatar{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(255,255,255,.1);font:800 .78rem var(--display);line-height:1}
+.account-link-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+#topAccountLabel{max-width:145px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.account-link{gap:.45rem;padding:.32rem .7rem .32rem .35rem}.account-link-avatar{width:29px;height:29px;flex-basis:29px}#topAccountLabel{max-width:105px}}
+
 </style>
 </head>
 <body id="top">
@@ -599,7 +608,7 @@ img{max-width:100%}
 <div id="prog"></div>
 
 <nav class="nav glass" aria-label="Main"><a href="#about">About</a><a href="#roster">Members</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a class="cta-pill" href="#join">Join</a></nav>
-<a class="account-link glass" href="#account" data-open-account>Account</a>
+<a class="account-link glass" href="#account" data-open-account aria-label="Open account"><span class="account-link-avatar" id="topAccountAvatar" aria-hidden="true">A</span><span id="topAccountLabel">Account</span></a>
 
 <nav class="rail" aria-label="Sections"><a href="#about" data-t="About" aria-label="About"></a><a href="#play" data-t="Values" aria-label="Values"></a><a href="#roster" data-t="Members" aria-label="Members"></a><a href="#results" data-t="Results" aria-label="Results"></a><a href="#story" data-t="Story" aria-label="Story"></a><a href="#rules" data-t="Rules" aria-label="Rules"></a><a href="#faq" data-t="FAQ" aria-label="FAQ"></a><a href="#join" data-t="Join" aria-label="Join"></a></nav>
 
@@ -1503,6 +1512,8 @@ img{max-width:100%}
     $('accountAuth').hidden=true;$('accountLogged').hidden=false;$('publicAddMatch').hidden=currentProfile.role!=='owner'||currentProfile.status!=='approved';
     var initials=currentProfile.username.slice(0,2).toUpperCase();
     var avatar=currentProfile.avatar_url?'<img src="'+esc(currentProfile.avatar_url)+'" alt="'+esc(currentProfile.username)+' profile picture" decoding="async">':esc(initials);
+    var topAvatar=$('topAccountAvatar');if(topAvatar)topAvatar.innerHTML=currentProfile.avatar_url?'<img src="'+esc(currentProfile.avatar_url)+'" alt="">':esc(initials);
+    $('topAccountLabel').textContent=currentProfile.username;
     $('accountIdentity').className='account-profile';
     $('accountIdentity').innerHTML='<span class="account-avatar">'+avatar+'</span><strong>'+esc(currentProfile.username)+' · '+(currentProfile.role==='owner'?'Owner':'Member')+'</strong>';
     $('accountProfileUsername').value=currentProfile.username;
@@ -1560,7 +1571,7 @@ img{max-width:100%}
     }catch(error){say(error.message);}
   });
   $('accountLogout').addEventListener('click',async function(){
-    await db.auth.signOut();session=null;currentProfile=null;myPlayerId=null;currentPlayerEditId=null;$('playerPicture').required=true;$('publicAddMatch').hidden=true;$('accountLogged').hidden=true;$('accountAuth').hidden=false;showAccountView('login');say('You have logged out.');await refreshPublic();
+    await db.auth.signOut();session=null;currentProfile=null;myPlayerId=null;currentPlayerEditId=null;$('playerPicture').required=true;$('publicAddMatch').hidden=true;$('accountLogged').hidden=true;$('accountAuth').hidden=false;$('topAccountAvatar').textContent='A';$('topAccountLabel').textContent='Account';showAccountView('login');say('You have logged out.');await refreshPublic();
   });
   $('accountRefresh').addEventListener('click',refreshAccounts);
   $('openClanAdmin').addEventListener('click',function(){accountModal.hidden=true;openAdmin();});
