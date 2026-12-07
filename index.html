@@ -379,6 +379,18 @@ h2{text-wrap:balance}
 .account-link{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:1rem;z-index:21;display:inline-flex;align-items:center;justify-content:center;padding:.5rem 1rem;border-radius:999px;text-decoration:none;font-size:.95rem;font-weight:700;color:#fff;white-space:nowrap;transition:background .2s,transform .2s}
 .account-link:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
 @media(max-width:640px){.account-link{top:calc(env(safe-area-inset-top,0px) + 64px);right:.8rem;padding:.42rem .85rem;font-size:.84rem}}
+/* account profile pictures */
+.account-profile{display:flex;align-items:center;gap:1rem;margin:0 0 1.2rem}
+.account-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.09);font:800 1.2rem var(--display)}
+.account-avatar img{width:100%;height:100%;object-fit:cover}
+.account-record .account-avatar{width:42px;height:42px;flex-basis:42px;font-size:.85rem}
+.account-record-main{display:flex;align-items:center;gap:.75rem;min-width:0}
+.account-record-main>span:last-child{min-width:0}
+.profile-settings{display:grid;grid-template-columns:1fr auto;align-items:end;gap:.75rem;margin:1rem 0 1.3rem;padding:1rem;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.035)}
+.profile-settings label{display:grid;gap:.4rem;font-size:.88rem;color:#ddd}
+.profile-settings input{width:100%;min-width:0;color:#fff;font:inherit;font-size:.85rem}
+.profile-settings button{white-space:nowrap}
+@media(max-width:640px){.profile-settings{grid-template-columns:1fr}.profile-settings button{width:100%}}
 /* account and approval panel */
 .account-tabs{display:flex;flex-wrap:wrap;margin:0 0 1.2rem!important}
 .account-tabs button{flex:1 1 auto}
@@ -554,6 +566,11 @@ h2{text-wrap:balance}
       </div>
       <div id="accountLogged" hidden>
         <div id="accountIdentity" class="admin-record"></div>
+        <form id="profileSettingsForm" class="profile-settings">
+          <label>Change profile picture<input id="accountAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <button type="submit">Save picture</button>
+          <small class="upload-hint">This same picture appears beside your name in the Members list. JPG, PNG, WEBP or GIF · Max 2 MB</small>
+        </form>
         <p id="accountNotice"></p>
         <div id="ownerAccountTools" hidden>
           <div class="admin-actions"><button id="openClanAdmin" type="button">Open clan manager</button><button id="accountRefresh" class="secondary" type="button">Refresh requests</button></div>
@@ -1252,7 +1269,10 @@ h2{text-wrap:balance}
   };
   var renderAccount=async function(){
     $('accountAuth').hidden=true;$('accountLogged').hidden=false;$('publicAddMatch').hidden=currentProfile.role!=='owner'||currentProfile.status!=='approved';
-    $('accountIdentity').textContent=currentProfile.username+' · '+(currentProfile.role==='owner'?'Owner':'Member');
+    var initials=currentProfile.username.slice(0,2).toUpperCase();
+    var avatar=currentProfile.avatar_url?'<img src="'+esc(currentProfile.avatar_url)+'" alt="'+esc(currentProfile.username)+' profile picture">':esc(initials);
+    $('accountIdentity').className='account-profile';
+    $('accountIdentity').innerHTML='<span class="account-avatar">'+avatar+'</span><strong>'+esc(currentProfile.username)+' · '+(currentProfile.role==='owner'?'Owner':'Member')+'</strong>';
     $('ownerAccountTools').hidden=currentProfile.role!=='owner';
     if(currentProfile.role==='owner'){
       $('accountNotice').textContent='You have full Owner access. Review new member registrations below.';
@@ -1268,7 +1288,9 @@ h2{text-wrap:balance}
         var controls=item.role==='owner'?'':(item.status==='pending'
           ?'<button type="button" data-review-user="'+item.user_id+'" data-review-status="approved">Approve</button><button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="rejected">Reject</button>'
           :'<button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="'+(item.status==='approved'?'rejected':'approved')+'">'+(item.status==='approved'?'Revoke':'Approve')+'</button>');
-        return '<div class="admin-record account-record"><span>'+esc(item.username)+'<small>'+esc(item.role+' · '+item.status)+'</small></span><span class="account-record-actions">'+controls+'</span></div>';
+        var initials=item.username.slice(0,2).toUpperCase();
+        var avatar=item.avatar_url?'<img src="'+esc(item.avatar_url)+'" alt="">':esc(initials);
+        return '<div class="admin-record account-record"><span class="account-record-main"><span class="account-avatar">'+avatar+'</span><span>'+esc(item.username)+'<small>'+esc(item.role+' · '+item.status)+'</small></span></span><span class="account-record-actions">'+controls+'</span></div>';
       }).join('')||'<p>No member accounts yet.</p>';
     }catch(error){say(error.message);}
   };
@@ -1323,6 +1345,20 @@ h2{text-wrap:balance}
     for(var i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
     return {base64:btoa(binary),type:file.type};
   };
+  $('profileSettingsForm').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var file=$('accountAvatarFile').files[0];
+    if(!file){say('Choose a profile picture first.');return;}
+    try{
+      say('Saving profile picture…');
+      var image=await encodeImage(file);
+      var result=await callAccounts('update_profile',{image_base64:image.base64,image_type:image.type});
+      currentProfile=result.profile;
+      $('accountAvatarFile').value='';
+      say('Profile picture updated.');
+      await renderAccount();
+    }catch(error){say(error.message);}
+  });
   $('playerForm').addEventListener('submit',async function(e){
     e.preventDefault();var file=$('playerPicture').files[0],statsFile=$('playerStatsImage').files[0];
     if(!file){say('Please choose a profile picture.');return;}
