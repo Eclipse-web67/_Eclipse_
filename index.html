@@ -636,7 +636,6 @@ h2{text-wrap:balance}
       <span class="eyebrow">_Eclipse_ · Roster</span><h2 id="playerModalTitle">Add player</h2>
       <form id="playerForm" class="admin-grid">
         <label>Player name<input id="playerName" maxlength="40" required placeholder="Enter player name"></label>
-        <label>Role / position<input id="playerRole" maxlength="40" placeholder="e.g. Captain, Player"></label>
         <label>RIVALS rank<input id="playerRank" maxlength="40" placeholder="e.g. Diamond II"></label>
         <label>Level<input id="playerLevel" type="number" min="0" step="1" placeholder="e.g. 250"></label>
         <label>Profile picture<input id="playerPicture" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label>
@@ -1258,8 +1257,7 @@ h2{text-wrap:balance}
       $('playerPicture').required=!player;
       if(player){
         $('playerName').value=player.display_name||'';
-        $('playerRole').value=player.role||'';
-        $('playerRank').value=player.rank||'';
+                $('playerRank').value=player.rank||'';
         $('playerLevel').value=player.level==null?'':player.level;
       }
       playerModal.hidden=false;document.body.style.overflow='hidden';
@@ -1299,8 +1297,8 @@ h2{text-wrap:balance}
     if(ul)ul.innerHTML=rows.length?rows.map(function(x,i){
       var initials=x.display_name.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();
       var avatar=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(initials);
-      var info=[x.role,x.rank,x.level!=null&&x.level!==''?'Level '+x.level:''].filter(Boolean);
-      var rankInfo=info.length?'<details class="player-info"><summary>Rank &amp; player info</summary><div>'+info.map(function(v){return '<span>'+esc(v)+'</span>';}).join('')+'</div></details>':'';
+      var info=[x.rank,x.level!=null&&x.level!==''?'Level '+x.level:''].filter(Boolean);
+      var rankInfo=info.length?'<details class="player-info"><summary>Player info</summary><div>'+info.map(function(v){return '<span>'+esc(v)+'</span>';}).join('')+'</div></details>':'';
       var edit=myPlayerId&&x.id===myPlayerId?'<button class="player-edit" type="button" data-edit-my-player>Edit my profile</button>':'';
       var stats=x.stats_image_url?'<details class="player-stats"><summary>Stats</summary><img src="'+esc(x.stats_image_url)+'" alt="'+esc(x.display_name)+' stats image" loading="lazy"></details>':'';
       return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span>'+edit+rankInfo+stats+'</li>';
@@ -1327,7 +1325,7 @@ h2{text-wrap:balance}
     var p=await db.from('players').select('*').order('display_name');
     var m=await db.from('matches').select('*').order('played_at',{ascending:false});
     if(p.error||m.error){say('Could not load management records.');return;}
-    $('adminPlayers').innerHTML=(p.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.display_name)+'<small>'+esc([x.role,x.rank,x.level!=null?'Level '+x.level:''].filter(Boolean).join(' · '))+'</small></span><button class="secondary" data-del-player="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No players yet.</p>';
+    $('adminPlayers').innerHTML=(p.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.display_name)+'<small>'+esc([x.rank,x.level!=null?'Level '+x.level:''].filter(Boolean).join(' · '))+'</small></span><button class="secondary" data-del-player="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No players yet.</p>';
     $('adminMatches').innerHTML=(m.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.opponent)+'<small>'+esc(dateText(x.played_at)+' · '+x.our_score+'–'+x.opponent_score)+'</small></span><button class="secondary" data-del-match="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No matches yet.</p>';
   };
   var renderAccount=async function(){
@@ -1431,7 +1429,7 @@ h2{text-wrap:balance}
     if(!file&&!currentPlayerEditId){say('Please choose a profile picture.');return;}
     try{
       say('Saving player profile…');var profile=file?await encodeImage(file):null,stats=await encodeImage(statsFile);
-      var payload={display_name:$('playerName').value.trim(),role:$('playerRole').value.trim(),rank:$('playerRank').value.trim(),level:$('playerLevel').value===''?null:Number($('playerLevel').value)};
+      var payload={display_name:$('playerName').value.trim(),role:'',rank:$('playerRank').value.trim(),level:$('playerLevel').value===''?null:Number($('playerLevel').value)};
       if(profile){payload.image_base64=profile.base64;payload.image_type=profile.type;}
       if(stats){payload.stats_image_base64=stats.base64;payload.stats_image_type=stats.type;}
       if(currentPlayerEditId){payload.id=currentPlayerEditId;await callAdmin('update_player',payload);}
