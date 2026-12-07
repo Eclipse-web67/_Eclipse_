@@ -376,6 +376,15 @@ h2{text-wrap:balance}
 @media(prefers-reduced-motion:reduce){.admin-dialog *{transition:none!important}}
 
 
+/* account and approval panel */
+.account-tabs{display:flex;flex-wrap:wrap;margin:0 0 1.2rem!important}
+.account-tabs button{flex:1 1 auto}
+.account-record{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.account-record-actions{display:flex;flex-wrap:wrap;gap:.4rem}
+.account-record-actions button{min-height:34px;padding:.35rem .65rem;border-radius:9px;font-size:.76rem}
+#accountLogged h3{margin:1.25rem 0 .45rem;font:700 1.05rem var(--display)}
+#accountLogged>p{color:#bbb}
+@media(max-width:640px){.account-record{align-items:flex-start;flex-direction:column}.account-record-actions{width:100%}.account-record-actions button{flex:1}}
 /* player stats dropdown */
 /* Keep the stats control in its own full-width row beneath each player. */
 .roster li.roster-player{grid-template-columns:2rem 2.4rem minmax(0,1fr) auto;align-items:center}
@@ -396,7 +405,7 @@ h2{text-wrap:balance}
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="prog"></div>
 
-<nav class="nav glass" aria-label="Main"><a href="#about">About</a><a href="#roster">Roster</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a class="cta-pill" href="#join">Join</a></nav>
+<nav class="nav glass" aria-label="Main"><a href="#about">About</a><a href="#roster">Roster</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a href="#account" data-open-account>Account</a><a class="cta-pill" href="#join">Join</a></nav>
 
 <nav class="rail" aria-label="Sections"><a href="#about" data-t="About" aria-label="About"></a><a href="#play" data-t="Values" aria-label="Values"></a><a href="#results" data-t="Results" aria-label="Results"></a><a href="#story" data-t="Story" aria-label="Story"></a><a href="#roster" data-t="Roster" aria-label="Roster"></a><a href="#rules" data-t="Rules" aria-label="Rules"></a><a href="#faq" data-t="FAQ" aria-label="FAQ"></a><a href="#join" data-t="Join" aria-label="Join"></a></nav>
 
@@ -508,20 +517,61 @@ h2{text-wrap:balance}
 </div></section>
 </main>
 
+<div id="account" class="admin-modal" hidden>
+  <div class="admin-backdrop" data-close-admin></div>
+  <section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <button class="admin-close" type="button" data-close-admin aria-label="Close account panel">×</button>
+    <div class="panel glass admin-card">
+      <span class="eyebrow">_Eclipse_ · Members</span><h2 id="accountTitle">Website account</h2>
+      <p>Sign in or create a member account. New registrations need Owner approval.</p>
+      <div id="accountAuth">
+        <div class="admin-actions account-tabs">
+          <button type="button" data-account-view="login">Log in</button>
+          <button class="secondary" type="button" data-account-view="signup">Sign up</button>
+          <button id="ownerSetupToggle" class="secondary" type="button" data-account-view="owner" hidden>First Owner setup</button>
+        </div>
+        <form id="accountLoginForm" class="admin-grid" autocomplete="on">
+          <label>Username<input id="accountLoginUsername" minlength="3" maxlength="20" autocomplete="username" required placeholder="Your username"></label>
+          <label>Password<input id="accountLoginPassword" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+          <div class="admin-actions"><button type="submit">Log in</button></div>
+        </form>
+        <form id="accountSignupForm" class="admin-grid" autocomplete="on" hidden>
+          <label>Choose a username<input id="accountSignupUsername" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required placeholder="3–20 letters, numbers or _"></label>
+          <label>Create a password<input id="accountSignupPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required placeholder="At least 8 characters"></label>
+          <div class="admin-actions"><button type="submit">Create member account</button></div>
+        </form>
+        <form id="ownerSetupForm" class="admin-grid" autocomplete="off" hidden>
+          <p>This creates the one and only Owner account. The private setup word is used once and is not your normal login password.</p>
+          <label>Owner username<input id="ownerUsername" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required placeholder="Choose your username"></label>
+          <label>Owner password<input id="ownerPassword" type="password" minlength="8" maxlength="72" required placeholder="At least 8 characters"></label>
+          <label>One-time setup word<input id="ownerAccessWord" type="password" required placeholder="Your private setup word"></label>
+          <div class="admin-actions"><button type="submit">Create Owner account</button></div>
+        </form>
+      </div>
+      <div id="accountLogged" hidden>
+        <div id="accountIdentity" class="admin-record"></div>
+        <p id="accountNotice"></p>
+        <div id="ownerAccountTools" hidden>
+          <div class="admin-actions"><button id="openClanAdmin" type="button">Open clan manager</button><button id="accountRefresh" class="secondary" type="button">Refresh requests</button></div>
+          <h3>Member accounts</h3><div id="accountList"></div>
+        </div>
+        <div class="admin-actions"><button id="accountLogout" class="secondary" type="button">Log out</button></div>
+      </div>
+      <div id="accountStatus" class="admin-status" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</div>
+
 <div id="admin" class="admin-modal" hidden>
   <div class="admin-backdrop" data-close-admin></div>
   <section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
-    <button class="admin-close" type="button" data-close-admin aria-label="Close admin panel">×</button>
+    <button class="admin-close" type="button" data-close-admin aria-label="Close clan manager">×</button>
     <div class="panel glass admin-card">
-      <span class="eyebrow">_Eclipse_ · Admin</span><h2 id="adminTitle">Admin access</h2>
-      <p>Enter the private access word to manage the roster and match records.</p>
-      <form id="adminLogin" class="admin-grid" autocomplete="off">
-        <label>Access word<input id="adminAccessWord" type="password" autocomplete="off" required placeholder="Enter access word"></label>
-        <div class="admin-actions"><button type="submit">Unlock</button></div>
-      </form>
+      <span class="eyebrow">_Eclipse_ · Owner controls</span><h2 id="adminTitle">Clan manager</h2>
+      <p>Manage the public roster and match records. Only the approved Owner account can make changes.</p>
       <div id="adminStatus" class="admin-status" role="status" aria-live="polite"></div>
-      <div id="adminTools" hidden>
-        <div class="admin-actions"><button id="adminLogout" class="secondary" type="button">Lock panel</button><button type="button" data-open-form="playerForm">＋ Add player</button><button type="button" data-open-form="matchForm">＋ Add match</button></div>
+      <div id="adminTools">
+        <div class="admin-actions"><button id="adminLogout" class="secondary" type="button">Close manager</button><button type="button" data-open-form="playerForm">＋ Add player</button><button type="button" data-open-form="matchForm">＋ Add match</button></div>
         <div class="admin-grid" style="margin-top:1.5rem">
           <div><h3>Current players</h3><div id="adminPlayers"></div></div>
           <div><h3>Match records</h3><div id="adminMatches"></div></div>
@@ -530,6 +580,7 @@ h2{text-wrap:balance}
     </div>
   </section>
 </div>
+
 <div id="playerFormModal" class="admin-modal" hidden>
   <div class="admin-backdrop" data-close-admin></div>
   <section class="admin-dialog admin-form-dialog" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle">
@@ -1108,37 +1159,78 @@ h2{text-wrap:balance}
   if(!window.supabase||!window.supabase.createClient)return;
   var db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   var $=function(id){return document.getElementById(id);};
-  var status=$('adminStatus'),tools=$('adminTools'),login=$('adminLogin'),accessWord=sessionStorage.getItem('eclipseAdminWord')||'';
-  var say=function(t){if(status)status.textContent=t;};
-  var adminModal=$('admin'),playerModal=$('playerFormModal'),matchModal=$('matchFormModal'),pendingForm='';
-  var openFormModal=function(formId){var modal=formId==='playerForm'?playerModal:matchModal;modal.hidden=false;document.body.style.overflow='hidden';var first=$(formId).querySelector('input');if(first)first.focus({preventScroll:true});};
-  var openAdmin=function(formId){
-    pendingForm=formId||'';
-    if(accessWord){if(pendingForm)openFormModal(pendingForm);refreshAdmin();return;}
-    adminModal.hidden=false;document.body.style.overflow='hidden';tools.hidden=true;login.hidden=false;$('adminAccessWord').focus({preventScroll:true});
-  };
-  var closeAdmin=function(){adminModal.hidden=true;playerModal.hidden=true;matchModal.hidden=true;document.body.style.overflow='';};
-  document.addEventListener('click',function(e){var add=e.target.closest('[data-open-form]');if(add){openAdmin(add.dataset.openForm);return;}if(e.target.closest('[data-close-admin]'))closeAdmin();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(!adminModal.hidden||!playerModal.hidden||!matchModal.hidden))closeAdmin();});
-  var callAdmin=async function(action,data){
-    var response=await fetch(SUPABASE_URL+'/functions/v1/eclipse-admin',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify(Object.assign({action:action,access_word:accessWord},data||{}))});
-    var result=await response.json().catch(function(){return {};});if(!response.ok)throw new Error(result.error||'Admin request failed.');return result;
-  };
-  login.addEventListener('submit',async function(e){
-    e.preventDefault();var entered=$('adminAccessWord').value;say('Checking access…');
-    try{var response=await fetch(SUPABASE_URL+'/functions/v1/eclipse-admin',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify({action:'verify',access_word:entered})});var result=await response.json().catch(function(){return {};});if(!response.ok)throw new Error(result.error||'Access could not be verified.');accessWord=entered;sessionStorage.setItem('eclipseAdminWord',entered);login.hidden=true;tools.hidden=false;$('adminAccessWord').value='';say('Unlocked. You can now manage the live clan records.');await refreshAdmin();adminModal.hidden=true;if(pendingForm)openFormModal(pendingForm);else{adminModal.hidden=false;document.body.style.overflow='hidden';}}
-    catch(err){say(err.message);accessWord='';sessionStorage.removeItem('eclipseAdminWord');}
-  });
-  $('adminLogout').addEventListener('click',function(){accessWord='';sessionStorage.removeItem('eclipseAdminWord');tools.hidden=true;login.hidden=false;$('adminAccessWord').value='';closeAdmin();say('Admin panel locked.');});
+  var session=null,currentProfile=null;
+  var accountModal=$('account'),adminModal=$('admin'),playerModal=$('playerFormModal'),matchModal=$('matchFormModal');
+  var accountStatus=$('accountStatus'),adminStatus=$('adminStatus');
+  var say=function(message){accountStatus.textContent=message;adminStatus.textContent=message;};
   var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
   var dateText=function(v){if(!v)return '';var d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString();};
+  var callAccounts=async function(action,data){
+    var headers={'Content-Type':'application/json','apikey':SUPABASE_KEY};
+    if(session&&session.access_token)headers.Authorization='Bearer '+session.access_token;
+    var response=await fetch(SUPABASE_URL+'/functions/v1/eclipse-accounts',{method:'POST',headers:headers,body:JSON.stringify(Object.assign({action:action},data||{}))});
+    var result=await response.json().catch(function(){return {};});
+    if(!response.ok)throw new Error(result.error||'Account request failed.');
+    return result;
+  };
+  var callAdmin=async function(action,data){
+    if(!session||!session.access_token)throw new Error('Please log in with the Owner account first.');
+    var response=await fetch(SUPABASE_URL+'/functions/v1/eclipse-admin',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify(Object.assign({action:action},data||{}))});
+    var result=await response.json().catch(function(){return {};});
+    if(!response.ok)throw new Error(result.error||'Admin request failed.');
+    return result;
+  };
+  var showAccountView=function(view){
+    $('accountLoginForm').hidden=view!=='login';
+    $('accountSignupForm').hidden=view!=='signup';
+    $('ownerSetupForm').hidden=view!=='owner';
+    document.querySelectorAll('[data-account-view]').forEach(function(button){
+      var active=button.dataset.accountView===view;
+      button.classList.toggle('secondary',!active);
+    });
+    say(view==='owner'?'Use the private setup word once to claim Owner. It will not be needed for normal sign-in.':'');
+  };
+  var openAccount=async function(){
+    accountModal.hidden=false;document.body.style.overflow='hidden';
+    if(session&&currentProfile){renderAccount();return;}
+    $('accountAuth').hidden=false;$('accountLogged').hidden=true;showAccountView('login');
+    try{var state=await callAccounts('status');$('ownerSetupToggle').hidden=state.owner_configured;}
+    catch(error){say(error.message);}
+  };
+  var closeAll=function(){accountModal.hidden=true;adminModal.hidden=true;playerModal.hidden=true;matchModal.hidden=true;document.body.style.overflow='';};
+  var openFormModal=function(formId){
+    if(!currentProfile||currentProfile.role!=='owner'||currentProfile.status!=='approved'){openAccount();say('Log in with the Owner account to manage clan records.');return;}
+    var modal=formId==='playerForm'?playerModal:matchModal;modal.hidden=false;document.body.style.overflow='hidden';
+    var first=$(formId).querySelector('input');if(first)first.focus({preventScroll:true});
+  };
+  var openAdmin=function(formId){
+    if(!currentProfile||currentProfile.role!=='owner'||currentProfile.status!=='approved'){openAccount();say('Only the Owner account can manage clan records.');return;}
+    adminModal.hidden=false;document.body.style.overflow='hidden';refreshAdmin();
+    if(formId)openFormModal(formId);
+  };
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-open-account]')){e.preventDefault();openAccount();return;}
+    var accountView=e.target.closest('[data-account-view]');if(accountView){showAccountView(accountView.dataset.accountView);return;}
+    var add=e.target.closest('[data-open-form]');if(add){openAdmin(add.dataset.openForm);return;}
+    if(e.target.closest('[data-close-admin]'))closeAll();
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(!accountModal.hidden||!adminModal.hidden||!playerModal.hidden||!matchModal.hidden))closeAll();});
+
   var renderPlayers=function(rows){
     var ul=document.querySelector('.roster');
-    if(ul)ul.innerHTML=rows.length?rows.map(function(x,i){var initials=x.display_name.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();var avatar=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(initials);var stats=x.stats_image_url?'<details class="player-stats"><summary>Stats</summary><img src="'+esc(x.stats_image_url)+'" alt="'+esc(x.display_name)+' stats image" loading="lazy"></details>':'';return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span>'+stats+'</li>';}).join(''):'<li class="empty-row">Our player list will be added as the official roster is announced.</li>';
+    if(ul)ul.innerHTML=rows.length?rows.map(function(x,i){
+      var initials=x.display_name.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();
+      var avatar=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(initials);
+      var stats=x.stats_image_url?'<details class="player-stats"><summary>Stats</summary><img src="'+esc(x.stats_image_url)+'" alt="'+esc(x.display_name)+' stats image" loading="lazy"></details>':'';
+      return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span>'+stats+'</li>';
+    }).join(''):'<li class="empty-row">Our player list will be added as the official roster is announced.</li>';
   };
   var renderMatches=function(rows){
     var ul=document.querySelector('.results');
-    if(ul)ul.innerHTML=rows.length?rows.map(function(x){var win=x.our_score>x.opponent_score;return '<li><span class="d">'+esc(dateText(x.played_at))+'</span><span class="o">'+esc(x.opponent)+'</span><span class="sc">'+esc(x.our_score+' - '+x.opponent_score)+'</span><span class="chip'+(win?' w':'')+'">'+(win?'W':x.our_score===x.opponent_score?'D':'L')+'</span></li>';}).join(''):'<li class="empty-row">Official match results will be posted here as the clan competes.</li>';
+    if(ul)ul.innerHTML=rows.length?rows.map(function(x){
+      var win=x.our_score>x.opponent_score;
+      return '<li><span class="d">'+esc(dateText(x.played_at))+'</span><span class="o">'+esc(x.opponent)+'</span><span class="sc">'+esc(x.our_score+' - '+x.opponent_score)+'</span><span class="chip'+(win?' w':'')+'">'+(win?'W':x.our_score===x.opponent_score?'D':'L')+'</span></li>';
+    }).join(''):'<li class="empty-row">Official match results will be posted here as the clan competes.</li>';
   };
   var refreshPublic=async function(){
     var p=await db.from('players').select('*').order('sort_order').order('display_name');
@@ -1147,22 +1239,109 @@ h2{text-wrap:balance}
     if(!m.error)renderMatches(m.data||[]);
   };
   var refreshAdmin=async function(){
+    if(!currentProfile||currentProfile.role!=='owner')return;
     var p=await db.from('players').select('*').order('display_name');
     var m=await db.from('matches').select('*').order('played_at',{ascending:false});
     if(p.error||m.error){say('Could not load management records.');return;}
     $('adminPlayers').innerHTML=(p.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.display_name)+'</span><button class="secondary" data-del-player="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No players yet.</p>';
     $('adminMatches').innerHTML=(m.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.opponent)+'<small>'+esc(dateText(x.played_at)+' · '+x.our_score+'–'+x.opponent_score)+'</small></span><button class="secondary" data-del-match="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No matches yet.</p>';
   };
-  var encodeImage=async function(file){if(!file)return null;if(file.size>2*1024*1024)throw new Error('Each image must be under 2 MB.');var bytes=new Uint8Array(await file.arrayBuffer()),binary='';for(var i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return {base64:btoa(binary),type:file.type};};
-  $('playerForm').addEventListener('submit',async function(e){e.preventDefault();var file=$('playerPicture').files[0],statsFile=$('playerStatsImage').files[0];if(!file){say('Please choose a profile picture.');return;}try{say('Uploading player…');var profile=await encodeImage(file),stats=await encodeImage(statsFile);await callAdmin('add_player',{display_name:$('playerName').value.trim(),image_base64:profile.base64,image_type:profile.type,stats_image_base64:stats?stats.base64:null,stats_image_type:stats?stats.type:null});e.target.reset();playerModal.hidden=true;document.body.style.overflow='';say('Player added.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}});
-  $('matchForm').addEventListener('submit',async function(e){e.preventDefault();try{await callAdmin('add_match',{opponent:$('matchOpponent').value.trim(),our_score:Number($('ourScore').value),opponent_score:Number($('opponentScore').value),played_at:$('matchDate').value});e.target.reset();matchModal.hidden=true;document.body.style.overflow='';say('Match record added.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}});
+  var renderAccount=async function(){
+    $('accountAuth').hidden=true;$('accountLogged').hidden=false;
+    $('accountIdentity').textContent=currentProfile.username+' · '+(currentProfile.role==='owner'?'Owner':'Member');
+    $('ownerAccountTools').hidden=currentProfile.role!=='owner';
+    if(currentProfile.role==='owner'){
+      $('accountNotice').textContent='You have full Owner access. Review new member registrations below.';
+      await refreshAccounts();
+    }else{
+      $('accountNotice').textContent=currentProfile.status==='pending'?'Your account is waiting for Owner approval. You can sign in again later to check its status.':'Your member account is approved.';
+    }
+  };
+  var refreshAccounts=async function(){
+    try{
+      var result=await callAccounts('list_accounts');
+      $('accountList').innerHTML=(result.accounts||[]).map(function(item){
+        var controls=item.role==='owner'?'':(item.status==='pending'
+          ?'<button type="button" data-review-user="'+item.user_id+'" data-review-status="approved">Approve</button><button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="rejected">Reject</button>'
+          :'<button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="'+(item.status==='approved'?'rejected':'approved')+'">'+(item.status==='approved'?'Revoke':'Approve')+'</button>');
+        return '<div class="admin-record account-record"><span>'+esc(item.username)+'<small>'+esc(item.role+' · '+item.status)+'</small></span><span class="account-record-actions">'+controls+'</span></div>';
+      }).join('')||'<p>No member accounts yet.</p>';
+    }catch(error){say(error.message);}
+  };
+  var restoreSession=async function(){
+    var got=await db.auth.getSession();session=got.data.session;
+    if(!session)return;
+    try{var me=await callAccounts('me');currentProfile=me.profile;}
+    catch(_){await db.auth.signOut();session=null;currentProfile=null;return;}
+    renderAccount();
+  };
+  db.auth.onAuthStateChange(function(_event,newSession){session=newSession;});
+  $('accountLoginForm').addEventListener('submit',async function(e){
+    e.preventDefault();say('Signing in…');
+    try{
+      var result=await callAccounts('login',{username:$('accountLoginUsername').value.trim(),password:$('accountLoginPassword').value});
+      await db.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
+      session=result.session;currentProfile=result.profile; e.target.reset();say('');await renderAccount();
+    }catch(error){say(error.message);}
+  });
+  $('accountSignupForm').addEventListener('submit',async function(e){
+    e.preventDefault();say('Creating member account…');
+    try{
+      var result=await callAccounts('signup',{username:$('accountSignupUsername').value.trim(),password:$('accountSignupPassword').value});
+      e.target.reset();showAccountView('login');say(result.message||'Account created. Waiting for Owner approval.');
+    }catch(error){say(error.message);}
+  });
+  $('ownerSetupForm').addEventListener('submit',async function(e){
+    e.preventDefault();say('Creating the Owner account…');
+    try{
+      var result=await callAccounts('setup_owner',{username:$('ownerUsername').value.trim(),password:$('ownerPassword').value,access_word:$('ownerAccessWord').value});
+      e.target.reset();showAccountView('login');$('ownerSetupToggle').hidden=true;say(result.message||'Owner account created. Please log in.');
+    }catch(error){say(error.message);}
+  });
+  $('accountLogout').addEventListener('click',async function(){
+    await db.auth.signOut();session=null;currentProfile=null;$('accountLogged').hidden=true;$('accountAuth').hidden=false;showAccountView('login');say('You have logged out.');
+  });
+  $('accountRefresh').addEventListener('click',refreshAccounts);
+  $('openClanAdmin').addEventListener('click',function(){accountModal.hidden=true;openAdmin();});
+  $('adminLogout').addEventListener('click',function(){adminModal.hidden=true;document.body.style.overflow='';});
+  document.addEventListener('click',async function(e){
+    var review=e.target.closest('[data-review-user]');
+    if(review){
+      review.disabled=true;
+      try{await callAccounts('review_account',{user_id:review.dataset.reviewUser,status:review.dataset.reviewStatus});say('Member account updated.');await refreshAccounts();}
+      catch(error){say(error.message);review.disabled=false;}
+      return;
+    }
+  });
+  var encodeImage=async function(file){
+    if(!file)return null;if(file.size>2*1024*1024)throw new Error('Each image must be under 2 MB.');
+    var bytes=new Uint8Array(await file.arrayBuffer()),binary='';
+    for(var i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
+    return {base64:btoa(binary),type:file.type};
+  };
+  $('playerForm').addEventListener('submit',async function(e){
+    e.preventDefault();var file=$('playerPicture').files[0],statsFile=$('playerStatsImage').files[0];
+    if(!file){say('Please choose a profile picture.');return;}
+    try{
+      say('Uploading player…');var profile=await encodeImage(file),stats=await encodeImage(statsFile);
+      await callAdmin('add_player',{display_name:$('playerName').value.trim(),image_base64:profile.base64,image_type:profile.type,stats_image_base64:stats?stats.base64:null,stats_image_type:stats?stats.type:null});
+      e.target.reset();playerModal.hidden=true;document.body.style.overflow='';say('Player added.');await refreshAdmin();await refreshPublic();
+    }catch(error){say(error.message);}
+  });
+  $('matchForm').addEventListener('submit',async function(e){
+    e.preventDefault();
+    try{
+      await callAdmin('add_match',{opponent:$('matchOpponent').value.trim(),our_score:Number($('ourScore').value),opponent_score:Number($('opponentScore').value),played_at:$('matchDate').value});
+      e.target.reset();matchModal.hidden=true;document.body.style.overflow='';say('Match record added.');await refreshAdmin();await refreshPublic();
+    }catch(error){say(error.message);}
+  });
   document.addEventListener('click',async function(e){
     var p=e.target.closest('[data-del-player]'),m=e.target.closest('[data-del-match]');
-    if(p){if(!confirm('Remove this player from the public roster?'))return;try{await callAdmin('delete_player',{id:p.dataset.delPlayer});say('Player removed.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}}
-    if(m){if(!confirm('Remove this match record?'))return;try{await callAdmin('delete_match',{id:m.dataset.delMatch});say('Match removed.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}}
+    if(p){if(!confirm('Remove this player from the public roster?'))return;try{await callAdmin('delete_player',{id:p.dataset.delPlayer});say('Player removed.');await refreshAdmin();await refreshPublic();}catch(error){say(error.message);}}
+    if(m){if(!confirm('Remove this match record?'))return;try{await callAdmin('delete_match',{id:m.dataset.delMatch});say('Match removed.');await refreshAdmin();await refreshPublic();}catch(error){say(error.message);}}
   });
   db.channel('eclipse-public-data').on('postgres_changes',{event:'*',schema:'public',table:'players'},refreshPublic).on('postgres_changes',{event:'*',schema:'public',table:'matches'},refreshPublic).subscribe();
-  refreshPublic();
+  refreshPublic();restoreSession();
 })();
 </script>
 
