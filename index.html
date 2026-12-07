@@ -432,6 +432,47 @@ h2{text-wrap:balance}
 .player-stats img{display:block;position:static;width:100%;max-width:100%;max-height:520px;box-sizing:border-box;object-fit:contain;margin-top:.65rem;padding:.5rem;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:#101014}
 @media(max-width:700px){.roster li.roster-player{grid-template-columns:2.4rem minmax(0,1fr);gap:.55rem}.roster-player .n{display:none}.player-stats{grid-column:1/-1;margin-top:.5rem}.player-stats summary{padding:.5rem .7rem}}
 
+
+/* ---------- final usability and responsive polish ---------- */
+html{scroll-padding-top:6.5rem}
+section[id]{scroll-margin-top:6.5rem}
+button,a,input,textarea,select{ -webkit-tap-highlight-color:transparent }
+button{touch-action:manipulation}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
+:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.nav{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.account-link{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.roster-player .h{min-width:0;overflow-wrap:anywhere}
+.player-edit,.player-info summary,.player-stats summary{min-height:42px}
+.player-stats img{height:auto}
+.results .o{min-width:0;overflow-wrap:anywhere}
+.empty-row{color:var(--muted);padding:1rem .2rem!important;line-height:1.55}
+.admin-modal[hidden]{display:none!important}
+.admin-dialog{overscroll-behavior:contain}
+.admin-dialog input,.admin-dialog textarea,.admin-dialog select{font-size:16px}
+#profileSettingsForm input[type="file"],.admin-dialog input[type="file"]{max-width:100%}
+.toast{width:max-content;text-align:center}
+@media(max-width:640px){
+  .nav{left:.65rem;right:.65rem;transform:none;width:auto;max-width:none;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;white-space:nowrap;border-radius:18px}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{flex:0 0 auto}
+  .account-link{top:calc(env(safe-area-inset-top,0px) + 66px);right:.8rem}
+  .hero{padding-top:8.5rem}
+  .wrap{padding-left:1rem;padding-right:1rem}
+  .panel{min-width:0}
+  .roster-player .h{font-size:1.05rem}
+  .fc{gap:1.4rem}
+}
+@media(max-width:380px){
+  .nav a{font-size:.76rem;padding:.42rem .5rem}
+  .account-link{font-size:.78rem;padding:.4rem .7rem}
+  .hero h1{font-size:clamp(3.2rem,17vw,5rem)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body id="top">
@@ -440,17 +481,17 @@ h2{text-wrap:balance}
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="prog"></div>
 
-<nav class="nav glass" aria-label="Main"><a href="#about">About</a><a href="#roster">Roster</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a class="cta-pill" href="#join">Join</a></nav>
+<nav class="nav glass" aria-label="Main"><a href="#about">About</a><a href="#roster">Members</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a class="cta-pill" href="#join">Join</a></nav>
 <a class="account-link glass" href="#account" data-open-account>Account</a>
 
-<nav class="rail" aria-label="Sections"><a href="#about" data-t="About" aria-label="About"></a><a href="#play" data-t="Values" aria-label="Values"></a><a href="#roster" data-t="Roster" aria-label="Roster"></a><a href="#results" data-t="Results" aria-label="Results"></a><a href="#story" data-t="Story" aria-label="Story"></a><a href="#rules" data-t="Rules" aria-label="Rules"></a><a href="#faq" data-t="FAQ" aria-label="FAQ"></a><a href="#join" data-t="Join" aria-label="Join"></a></nav>
+<nav class="rail" aria-label="Sections"><a href="#about" data-t="About" aria-label="About"></a><a href="#play" data-t="Values" aria-label="Values"></a><a href="#roster" data-t="Members" aria-label="Members"></a><a href="#results" data-t="Results" aria-label="Results"></a><a href="#story" data-t="Story" aria-label="Story"></a><a href="#rules" data-t="Rules" aria-label="Rules"></a><a href="#faq" data-t="FAQ" aria-label="FAQ"></a><a href="#join" data-t="Join" aria-label="Join"></a></nav>
 
 <header class="hero">
   <div class="hero-text">
     <span class="status"><i></i>RIVALS clan • WeChat #1 goal</span>
     <h1>_Eclipse_</h1>
     <p class="tag">Built for RIVALS. United by competition. Aiming for #1 in WeChat.</p>
-    <div class="cta"><a class="btn" href="#join">Join the clan</a><a class="btn ghost" href="#roster">Meet the team</a></div>
+    <div class="cta"><a class="btn" href="#join">Join the clan</a><a class="btn ghost" href="#roster">Meet the members</a></div>
   </div>
   <span class="cue" aria-hidden="true"></span>
 </header>
@@ -492,7 +533,7 @@ h2{text-wrap:balance}
 <section id="results"><div class="wrap">
   <div class="panel glass reveal" data-from="-1">
     <div class="manage-heading"><h2 class="split">Match record</h2><button id="publicAddMatch" class="add-inline" type="button" data-open-form="matchForm" aria-label="Add match" hidden>+</button></div>
-    <ul class="results">
+    <ul class="results" aria-label="Match results" aria-live="polite">
       <li class="empty-row">Official match results will be posted here as the clan competes.</li>
     </ul>
   </div>
@@ -500,9 +541,9 @@ h2{text-wrap:balance}
 
 <section id="roster"><div class="wrap">
   <div class="panel glass reveal" data-from="1">
-    <div class="manage-heading"><h2 class="split">Roster</h2><button class="add-inline" type="button" data-open-form="playerForm" aria-label="Add player">+</button></div>
-    <ul class="roster">
-      <li class="empty-row">Our player list and roles will be added as the official roster is announced.</li>
+    <div class="manage-heading"><h2 class="split">Members</h2><button class="add-inline" type="button" data-open-form="playerForm" aria-label="Add player">+</button></div>
+    <ul class="roster" aria-label="Eclipse members" aria-live="polite">
+      <li class="empty-row">Member profiles will appear here as people join _Eclipse_.</li>
     </ul>
   </div>
 </div></section>
@@ -615,7 +656,7 @@ h2{text-wrap:balance}
     <button class="admin-close" type="button" data-close-admin aria-label="Close clan manager">×</button>
     <div class="panel glass admin-card">
       <span class="eyebrow">_Eclipse_ · Owner controls</span><h2 id="adminTitle">Clan manager</h2>
-      <p>Manage the public roster and match records. Only the approved Owner account can make changes.</p>
+      <p>Manage the public members and match records. Only the approved Owner account can make changes.</p>
       <div id="adminStatus" class="admin-status" role="status" aria-live="polite"></div>
       <div id="adminTools">
         <div class="admin-actions"><button id="adminLogout" class="secondary" type="button">Close manager</button><button type="button" data-open-form="playerForm">＋ Add player</button><button type="button" data-open-form="matchForm">＋ Add match</button></div>
@@ -633,7 +674,7 @@ h2{text-wrap:balance}
   <section class="admin-dialog admin-form-dialog" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle">
     <button class="admin-close" type="button" data-close-admin aria-label="Close add player">×</button>
     <div class="panel glass admin-card">
-      <span class="eyebrow">_Eclipse_ · Roster</span><h2 id="playerModalTitle">Add player</h2>
+      <span class="eyebrow">_Eclipse_ · Members</span><h2 id="playerModalTitle">Add player</h2>
       <form id="playerForm" class="admin-grid">
         <label>Player name<input id="playerName" maxlength="40" required placeholder="Enter player name"></label>
         <label>RIVALS rank<input id="playerRank" maxlength="40" placeholder="e.g. Diamond II"></label>
@@ -674,7 +715,7 @@ h2{text-wrap:balance}
         <p>A Roblox RIVALS clan with one ambition: become WeChat’s #1.</p>
         <a class="btn" data-discord href="#join">Discord invite coming soon</a>
       </div>
-      <nav aria-label="Footer"><h4>The clan</h4><a href="#about">About</a><a href="#roster">Roster</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a href="#join">Join</a><a href="#account" data-open-account>Member</a></nav>
+      <nav aria-label="Footer"><h4>The clan</h4><a href="#about">About</a><a href="#roster">Members</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a href="#join">Join</a><a href="#account" data-open-account>Member</a></nav>
       <nav aria-label="Social"><h4>Community</h4><a data-discord href="#join">Discord<i>↗</i></a><a data-soc="youtube" href="#join">YouTube<i>↗</i></a><a data-soc="twitch" href="#join">Twitch<i>↗</i></a><a data-soc="x" href="#join">X<i>↗</i></a></nav>
     </div>
     <p class="fine">© 2026 _Eclipse_. Not affiliated with the game’s publisher. <a href="#top">Back to top</a></p>
@@ -708,7 +749,7 @@ h2{text-wrap:balance}
   fill('.stats',CLAN.stats.map(function(x){return '<div><b'+(x.n!=null?' data-n="'+x.n+'"'+(x.s?' data-s="'+esc(x.s)+'"':''):'')+'>'+esc(x.t!=null?x.t:x.n+(x.s||''))+'</b><span>'+esc(x.l)+'</span></div>'}).join(''));
   fill('.sched',CLAN.schedule.map(function(x){return '<div><b>'+esc(x.d)+'</b><em>'+esc(x.t)+'</em><span>'+esc(x.l)+'</span></div>'}).join(''));
   fill('.results',CLAN.results.length?CLAN.results.map(function(x){return '<li><span class="d">'+esc(x.d)+'</span><span class="o">'+esc(x.o)+'</span><span class="sc">'+esc(x.sc)+'</span><span class="chip'+(x.w?' w':'')+'">'+(x.w?'W':'L')+'</span></li>'}).join(''):'<li class="empty-row">Match results will appear here when confirmed.</li>');
-  fill('.roster',CLAN.roster.length?CLAN.roster.map(function(x,i){return '<li><span class="n">0'+(i+1)+'</span><span class="av" aria-hidden="true">'+esc(x.h.replace(/[^A-Za-z0-9 ]/g,'').split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase())+'</span><span class="h">'+esc(x.h)+'</span><span class="r">'+esc(x.r)+'</span></li>'}).join(''):'<li class="empty-row">Player names will be added as the roster is confirmed.</li>');
+  fill('.roster',CLAN.roster.length?CLAN.roster.map(function(x,i){return '<li><span class="n">0'+(i+1)+'</span><span class="av" aria-hidden="true">'+esc(x.h.replace(/[^A-Za-z0-9 ]/g,'').split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase())+'</span><span class="h">'+esc(x.h)+'</span><span class="r">'+esc(x.r)+'</span></li>'}).join(''):'<li class="empty-row">Member profiles will appear here as people join _Eclipse_.</li>');
   fill('#storyList',CLAN.story.map(function(x){return '<li><b>'+esc(x.y)+'</b><h3>'+esc(x.t)+'</h3><p>'+esc(x.d)+'</p></li>'}).join(''));
   var de=document.documentElement;
   if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -1287,7 +1328,7 @@ h2{text-wrap:balance}
     var add=e.target.closest('[data-open-form]');
     if(add){
       if(add.dataset.openForm==='playerForm'&&currentProfile&&currentProfile.role==='member'){openMemberPlayerForm();return;}
-      if(add.dataset.openForm==='playerForm'&&(!currentProfile||currentProfile.status!=='approved')){openAccount();say('Log in with an approved account to join the roster.');return;}
+      if(add.dataset.openForm==='playerForm'&&(!currentProfile||currentProfile.status!=='approved')){openAccount();say('Log in with an approved account to join the members.');return;}
       openAdmin(add.dataset.openForm);return;
     }
     if(e.target.closest('[data-edit-my-player]')){openMemberPlayerForm();return;}
@@ -1299,13 +1340,13 @@ h2{text-wrap:balance}
     var ul=document.querySelector('.roster');
     if(ul)ul.innerHTML=rows.length?rows.map(function(x,i){
       var initials=x.display_name.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();
-      var avatar=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(initials);
+      var avatar=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="" loading="lazy" decoding="async">':esc(initials);
       var info=[x.rank,x.level!=null&&x.level!==''?'Level '+x.level:''].filter(Boolean);
       var rankInfo=info.length?'<details class="player-info"><summary>Player info</summary><div>'+info.map(function(v){return '<span>'+esc(v)+'</span>';}).join('')+'</div></details>':'';
       var edit=myPlayerId&&x.id===myPlayerId?'<button class="player-edit" type="button" data-edit-my-player>Edit my profile</button>':'';
       var stats=x.stats_image_url?'<details class="player-stats"><summary>Stats</summary><img src="'+esc(x.stats_image_url)+'" alt="'+esc(x.display_name)+' stats image" loading="lazy"></details>':'';
       return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span>'+edit+rankInfo+stats+'</li>';
-    }).join(''):'<li class="empty-row">Our player list will be added as the official roster is announced.</li>';
+    }).join(''):'<li class="empty-row">Member profiles will appear here as people join _Eclipse_.</li>';
   };
   var renderMatches=function(rows){
     var ul=document.querySelector('.results');
@@ -1334,7 +1375,7 @@ h2{text-wrap:balance}
   var renderAccount=async function(){
     $('accountAuth').hidden=true;$('accountLogged').hidden=false;$('publicAddMatch').hidden=currentProfile.role!=='owner'||currentProfile.status!=='approved';
     var initials=currentProfile.username.slice(0,2).toUpperCase();
-    var avatar=currentProfile.avatar_url?'<img src="'+esc(currentProfile.avatar_url)+'" alt="'+esc(currentProfile.username)+' profile picture">':esc(initials);
+    var avatar=currentProfile.avatar_url?'<img src="'+esc(currentProfile.avatar_url)+'" alt="'+esc(currentProfile.username)+' profile picture" decoding="async">':esc(initials);
     $('accountIdentity').className='account-profile';
     $('accountIdentity').innerHTML='<span class="account-avatar">'+avatar+'</span><strong>'+esc(currentProfile.username)+' · '+(currentProfile.role==='owner'?'Owner':'Member')+'</strong>';
     $('accountProfileUsername').value=currentProfile.username;
@@ -1344,7 +1385,7 @@ h2{text-wrap:balance}
       $('accountNotice').textContent='You have full Owner access. Review new member registrations below.';
       await refreshAccounts();
     }else{
-      $('accountNotice').textContent=currentProfile.status==='pending'?'Your account is waiting for Owner approval. You can sign in again later to check its status.':'Your member account is approved. You can create one roster profile and edit it any time.';
+      $('accountNotice').textContent=currentProfile.status==='pending'?'Your account is waiting for Owner approval. You can sign in again later to check its status.':'Your member account is approved. You can create one member profile and edit it any time.';
       if(currentProfile.status==='approved')await refreshPublic();
     }
   };
@@ -1356,7 +1397,7 @@ h2{text-wrap:balance}
           ?'<button type="button" data-review-user="'+item.user_id+'" data-review-status="approved">Approve</button><button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="rejected">Reject</button>'
           :'<button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="'+(item.status==='approved'?'rejected':'approved')+'">'+(item.status==='approved'?'Revoke':'Approve')+'</button>');
         var initials=item.username.slice(0,2).toUpperCase();
-        var avatar=item.avatar_url?'<img src="'+esc(item.avatar_url)+'" alt="">':esc(initials);
+        var avatar=item.avatar_url?'<img src="'+esc(item.avatar_url)+'" alt="" loading="lazy" decoding="async">':esc(initials);
         return '<div class="admin-record account-record"><span class="account-record-main"><span class="account-avatar">'+avatar+'</span><span>'+esc(item.username)+'<small>'+esc(item.role+' · '+item.status)+'</small></span></span><span class="account-record-actions">'+controls+'</span></div>';
       }).join('')||'<p>No member accounts yet.</p>';
     }catch(error){say(error.message);}
@@ -1449,7 +1490,7 @@ h2{text-wrap:balance}
   });
   document.addEventListener('click',async function(e){
     var p=e.target.closest('[data-del-player]'),m=e.target.closest('[data-del-match]');
-    if(p){if(!confirm('Remove this player from the public roster?'))return;try{await callAdmin('delete_player',{id:p.dataset.delPlayer});say('Player removed.');await refreshAdmin();await refreshPublic();}catch(error){say(error.message);}}
+    if(p){if(!confirm('Remove this member from the Members section?'))return;try{await callAdmin('delete_player',{id:p.dataset.delPlayer});say('Player removed.');await refreshAdmin();await refreshPublic();}catch(error){say(error.message);}}
     if(m){if(!confirm('Remove this match record?'))return;try{await callAdmin('delete_match',{id:m.dataset.delMatch});say('Match removed.');await refreshAdmin();await refreshPublic();}catch(error){say(error.message);}}
   });
   db.channel('eclipse-public-data').on('postgres_changes',{event:'*',schema:'public',table:'players'},refreshPublic).on('postgres_changes',{event:'*',schema:'public',table:'matches'},refreshPublic).subscribe();
