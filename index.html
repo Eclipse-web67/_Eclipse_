@@ -412,6 +412,7 @@ h2{text-wrap:balance}
 #accountLogged>p{color:#bbb}
 @media(max-width:640px){.account-record{align-items:flex-start;flex-direction:column}.account-record-actions{width:100%}.account-record-actions button{flex:1}}
 /* player rank and level dropdown */
+.player-edit{grid-column:1/-1;justify-self:start;margin-top:.55rem;padding:.45rem .75rem;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:.78rem;cursor:pointer}
 .player-info{grid-column:1/-1;width:100%;margin-top:.55rem}
 .player-info summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.07);font-size:.82rem;font-weight:700;cursor:pointer}
 .player-info summary::-webkit-details-marker{display:none}
@@ -1208,7 +1209,7 @@ h2{text-wrap:balance}
   if(!window.supabase||!window.supabase.createClient)return;
   var db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   var $=function(id){return document.getElementById(id);};
-  var session=null,currentProfile=null;
+  var session=null,currentProfile=null,myPlayerId=null,currentPlayerEditId=null;
   var accountModal=$('account'),adminModal=$('admin'),playerModal=$('playerFormModal'),matchModal=$('matchFormModal');
   var accountStatus=$('accountStatus'),adminStatus=$('adminStatus');
   var say=function(message){accountStatus.textContent=message;adminStatus.textContent=message;};
@@ -1247,6 +1248,24 @@ h2{text-wrap:balance}
     catch(error){say(error.message);}
   };
   var closeAll=function(){accountModal.hidden=true;adminModal.hidden=true;playerModal.hidden=true;matchModal.hidden=true;document.body.style.overflow='';};
+  var openMemberPlayerForm=async function(){
+    if(!currentProfile||currentProfile.role!=='member'||currentProfile.status!=='approved'){openAccount();say('Log in with an approved Member account to create your player profile.');return;}
+    try{
+      var result=await callAdmin('my_player'),player=result.player;
+      $('playerForm').reset();currentPlayerEditId=player?player.id:null;
+      $('playerModalTitle').textContent=player?'Edit my player profile':'Create my player profile';
+      $('playerForm').querySelector('button[type="submit"]').textContent=player?'Save changes':'Create player profile';
+      $('playerPicture').required=!player;
+      if(player){
+        $('playerName').value=player.display_name||'';
+        $('playerRole').value=player.role||'';
+        $('playerRank').value=player.rank||'';
+        $('playerLevel').value=player.level==null?'':player.level;
+      }
+      playerModal.hidden=false;document.body.style.overflow='hidden';
+      var first=$('playerForm').querySelector('input');if(first)first.focus({preventScroll:true});
+    }catch(error){say(error.message);}
+  };
   var openFormModal=function(formId){
     if(!currentProfile||currentProfile.role!=='owner'||currentProfile.status!=='approved'){openAccount();say('Log in with the Owner account to manage clan records.');return;}
     var modal=formId==='playerForm'?playerModal:matchModal;modal.hidden=false;document.body.style.overflow='hidden';
@@ -1260,7 +1279,13 @@ h2{text-wrap:balance}
   document.addEventListener('click',function(e){
     if(e.target.closest('[data-open-account]')){e.preventDefault();openAccount();return;}
     var accountView=e.target.closest('[data-account-view]');if(accountView){showAccountView(accountView.dataset.accountView);return;}
-    var add=e.target.closest('[data-open-form]');if(add){openAdmin(add.dataset.openForm);return;}
+    var add=e.target.closest('[data-open-form]');
+    if(add){
+      if(add.dataset.openForm==='playerForm'&&currentProfile&&currentProfile.role==='member'){openMemberPlayerForm();return;}
+      if(add.dataset.openForm==='playerForm'&&(!currentProfile||currentProfile.status!=='approved')){openAccount();say('Log in with an approved account to join the roster.');return;}
+      openAdmin(add.dataset.openForm);return;
+    }
+    if(e.target.closest('[data-edit-my-player]')){openMemberPlayerForm();return;}
     if(e.target.closest('[data-close-admin]'))closeAll();
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(!accountModal.hidden||!adminModal.hidden||!playerModal.hidden||!matchModal.hidden))closeAll();});
@@ -1272,8 +1297,9 @@ h2{text-wrap:balance}
       var avatar=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(initials);
       var info=[x.role,x.rank,x.level!=null&&x.level!==''?'Level '+x.level:''].filter(Boolean);
       var rankInfo=info.length?'<details class="player-info"><summary>Rank &amp; player info</summary><div>'+info.map(function(v){return '<span>'+esc(v)+'</span>';}).join('')+'</div></details>':'';
+      var edit=myPlayerId&&x.id===myPlayerId?'<button class="player-edit" type="button" data-edit-my-player>Edit my profile</button>':'';
       var stats=x.stats_image_url?'<details class="player-stats"><summary>Stats</summary><img src="'+esc(x.stats_image_url)+'" alt="'+esc(x.display_name)+' stats image" loading="lazy"></details>':'';
-      return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span>'+rankInfo+stats+'</li>';
+      return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span>'+edit+rankInfo+stats+'</li>';
     }).join(''):'<li class="empty-row">Our player list will be added as the official roster is announced.</li>';
   };
   var renderMatches=function(rows){
@@ -1284,6 +1310,9 @@ h2{text-wrap:balance}
     }).join(''):'<li class="empty-row">Official match results will be posted here as the clan competes.</li>';
   };
   var refreshPublic=async function(){
+    if(currentProfile&&currentProfile.role==='member'&&currentProfile.status==='approved'){
+      try{var own=await callAdmin('my_player');myPlayerId=own.player?own.player.id:null;}catch(_){myPlayerId=null;}
+    }else myPlayerId=null;
     var p=await db.from('players').select('*').order('sort_order').order('display_name');
     if(!p.error)renderPlayers(p.data||[]);
     var m=await db.from('matches').select('*').order('played_at',{ascending:false}).order('created_at',{ascending:false});
@@ -1310,7 +1339,8 @@ h2{text-wrap:balance}
       $('accountNotice').textContent='You have full Owner access. Review new member registrations below.';
       await refreshAccounts();
     }else{
-      $('accountNotice').textContent=currentProfile.status==='pending'?'Your account is waiting for Owner approval. You can sign in again later to check its status.':'Your member account is approved.';
+      $('accountNotice').textContent=currentProfile.status==='pending'?'Your account is waiting for Owner approval. You can sign in again later to check its status.':'Your member account is approved. You can create one roster profile and edit it any time.';
+      if(currentProfile.status==='approved')await refreshPublic();
     }
   };
   var refreshAccounts=async function(){
@@ -1394,11 +1424,15 @@ h2{text-wrap:balance}
   });
   $('playerForm').addEventListener('submit',async function(e){
     e.preventDefault();var file=$('playerPicture').files[0],statsFile=$('playerStatsImage').files[0];
-    if(!file){say('Please choose a profile picture.');return;}
+    if(!file&&!currentPlayerEditId){say('Please choose a profile picture.');return;}
     try{
-      say('Uploading player…');var profile=await encodeImage(file),stats=await encodeImage(statsFile);
-      await callAdmin('add_player',{display_name:$('playerName').value.trim(),role:$('playerRole').value.trim(),rank:$('playerRank').value.trim(),level:$('playerLevel').value===''?null:Number($('playerLevel').value),image_base64:profile.base64,image_type:profile.type,stats_image_base64:stats?stats.base64:null,stats_image_type:stats?stats.type:null});
-      e.target.reset();playerModal.hidden=true;document.body.style.overflow='';say('Player added.');await refreshAdmin();await refreshPublic();
+      say('Saving player profile…');var profile=file?await encodeImage(file):null,stats=await encodeImage(statsFile);
+      var payload={display_name:$('playerName').value.trim(),role:$('playerRole').value.trim(),rank:$('playerRank').value.trim(),level:$('playerLevel').value===''?null:Number($('playerLevel').value)};
+      if(profile){payload.image_base64=profile.base64;payload.image_type=profile.type;}
+      if(stats){payload.stats_image_base64=stats.base64;payload.stats_image_type=stats.type;}
+      if(currentPlayerEditId){payload.id=currentPlayerEditId;await callAdmin('update_player',payload);}
+      else await callAdmin('add_player',payload);
+      e.target.reset();currentPlayerEditId=null;$('playerPicture').required=true;playerModal.hidden=true;document.body.style.overflow='';say('Player profile saved.');await refreshAdmin();await refreshPublic();
     }catch(error){say(error.message);}
   });
   $('matchForm').addEventListener('submit',async function(e){
