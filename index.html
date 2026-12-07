@@ -384,6 +384,17 @@ h2{text-wrap:balance}
 .account-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.09);font:800 1.2rem var(--display)}
 .account-avatar img{width:100%;height:100%;object-fit:cover}
 .account-record .account-avatar{width:42px;height:42px;flex-basis:42px;font-size:.85rem}
+.member-intro{color:#c8c8c8;max-width:52ch}
+.member-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem;margin-top:1.4rem}
+.member-card{display:flex;align-items:center;gap:.85rem;min-width:0;padding:1rem;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(255,255,255,.035)}
+.member-card .account-avatar{width:52px;height:52px;flex-basis:52px}
+.member-card-copy{min-width:0}
+.member-card-copy strong{display:block;overflow-wrap:anywhere}
+.member-card-copy p{margin:.12rem 0 0;color:#aaa;font-size:.88rem;line-height:1.4;overflow-wrap:anywhere}
+#profileSettingsForm .profile-fields{display:grid;grid-template-columns:1fr;gap:.65rem}
+#profileSettingsForm input[type="text"],#profileSettingsForm textarea{width:100%;min-width:0;padding:.7rem .8rem;border:1px solid rgba(255,255,255,.18);border-radius:11px;background:rgba(255,255,255,.06);color:#fff;font:inherit}
+#profileSettingsForm textarea{min-height:84px;resize:vertical}
+
 .account-record-main{display:flex;align-items:center;gap:.75rem;min-width:0}
 .account-record-main>span:last-child{min-width:0}
 .profile-settings{display:grid;grid-template-columns:1fr auto;align-items:end;gap:.75rem;margin:1rem 0 1.3rem;padding:1rem;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.035)}
@@ -420,10 +431,10 @@ h2{text-wrap:balance}
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="prog"></div>
 
-<nav class="nav glass" aria-label="Main"><a href="#about">About</a><a href="#roster">Roster</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a class="cta-pill" href="#join">Join</a></nav>
+<nav class="nav glass" aria-label="Main"><a href="#about">About</a><a href="#roster">Roster</a><a href="#members">Members</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a class="cta-pill" href="#join">Join</a></nav>
 <a class="account-link glass" href="#account" data-open-account>Account</a>
 
-<nav class="rail" aria-label="Sections"><a href="#about" data-t="About" aria-label="About"></a><a href="#play" data-t="Values" aria-label="Values"></a><a href="#results" data-t="Results" aria-label="Results"></a><a href="#story" data-t="Story" aria-label="Story"></a><a href="#roster" data-t="Roster" aria-label="Roster"></a><a href="#rules" data-t="Rules" aria-label="Rules"></a><a href="#faq" data-t="FAQ" aria-label="FAQ"></a><a href="#join" data-t="Join" aria-label="Join"></a></nav>
+<nav class="rail" aria-label="Sections"><a href="#about" data-t="About" aria-label="About"></a><a href="#play" data-t="Values" aria-label="Values"></a><a href="#results" data-t="Results" aria-label="Results"></a><a href="#story" data-t="Story" aria-label="Story"></a><a href="#roster" data-t="Roster" aria-label="Roster"></a><a href="#members" data-t="Members" aria-label="Members"></a><a href="#rules" data-t="Rules" aria-label="Rules"></a><a href="#faq" data-t="FAQ" aria-label="FAQ"></a><a href="#join" data-t="Join" aria-label="Join"></a></nav>
 
 <header class="hero">
   <div class="hero-text">
@@ -499,6 +510,14 @@ h2{text-wrap:balance}
   </div>
 </div></section>
 
+<section id="members"><div class="wrap">
+  <div class="panel glass reveal" data-from="1">
+    <span class="eyebrow">_Eclipse_ · Community</span><h2 class="split">Members</h2>
+    <p class="member-intro">Meet the approved members of _Eclipse_. Update your own profile from your account settings.</p>
+    <div id="memberGrid" class="member-grid"><p class="empty-row">Loading members…</p></div>
+  </div>
+</div></section>
+
 <section id="rules"><div class="wrap">
   <div class="panel glass reveal" data-from="-1">
     <h2 class="split">How to try out</h2>
@@ -567,9 +586,13 @@ h2{text-wrap:balance}
       <div id="accountLogged" hidden>
         <div id="accountIdentity" class="admin-record"></div>
         <form id="profileSettingsForm" class="profile-settings">
-          <label>Change profile picture<input id="accountAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-          <button type="submit">Save picture</button>
-          <small class="upload-hint">This same picture appears beside your name in the Members list. JPG, PNG, WEBP or GIF · Max 2 MB</small>
+          <div class="profile-fields">
+            <label>Username<input id="accountProfileUsername" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required></label>
+            <label>About me<textarea id="accountProfileBio" maxlength="180" placeholder="A short introduction (optional)"></textarea></label>
+            <label>Change profile picture<input id="accountAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          </div>
+          <button type="submit">Save profile</button>
+          <small class="upload-hint">Your picture, username and bio appear in the public Members list. JPG, PNG, WEBP or GIF · Max 2 MB</small>
         </form>
         <p id="accountNotice"></p>
         <div id="ownerAccountTools" hidden>
@@ -1253,11 +1276,24 @@ h2{text-wrap:balance}
       return '<li><span class="d">'+esc(dateText(x.played_at))+'</span><span class="o">'+esc(x.opponent)+'</span><span class="sc">'+esc(x.our_score+' - '+x.opponent_score)+'</span><span class="chip'+(win?' w':'')+'">'+(win?'W':x.our_score===x.opponent_score?'D':'L')+'</span></li>';
     }).join(''):'<li class="empty-row">Official match results will be posted here as the clan competes.</li>';
   };
+  var renderMembers=function(rows){
+    var grid=$('memberGrid');if(!grid)return;
+    grid.innerHTML=rows.length?rows.map(function(item){
+      var initials=item.username.slice(0,2).toUpperCase();
+      var avatar=item.avatar_url?'<img src="'+esc(item.avatar_url)+'" alt="">':esc(initials);
+      return '<article class="member-card"><span class="account-avatar">'+avatar+'</span><div class="member-card-copy"><strong>'+esc(item.username)+'</strong><p>'+esc(item.bio||'')+'</p></div></article>';
+    }).join(''):'<p class="empty-row">Approved members will appear here.</p>';
+  };
+  var refreshMembers=async function(){
+    try{var result=await callAccounts('public_members');renderMembers(result.members||[]);}
+    catch(_){$('memberGrid').innerHTML='<p class="empty-row">The Members list is temporarily unavailable.</p>';}
+  };
   var refreshPublic=async function(){
     var p=await db.from('players').select('*').order('sort_order').order('display_name');
     if(!p.error)renderPlayers(p.data||[]);
     var m=await db.from('matches').select('*').order('played_at',{ascending:false}).order('created_at',{ascending:false});
     if(!m.error)renderMatches(m.data||[]);
+    refreshMembers();
   };
   var refreshAdmin=async function(){
     if(!currentProfile||currentProfile.role!=='owner')return;
@@ -1273,6 +1309,8 @@ h2{text-wrap:balance}
     var avatar=currentProfile.avatar_url?'<img src="'+esc(currentProfile.avatar_url)+'" alt="'+esc(currentProfile.username)+' profile picture">':esc(initials);
     $('accountIdentity').className='account-profile';
     $('accountIdentity').innerHTML='<span class="account-avatar">'+avatar+'</span><strong>'+esc(currentProfile.username)+' · '+(currentProfile.role==='owner'?'Owner':'Member')+'</strong>';
+    $('accountProfileUsername').value=currentProfile.username;
+    $('accountProfileBio').value=currentProfile.bio||'';
     $('ownerAccountTools').hidden=currentProfile.role!=='owner';
     if(currentProfile.role==='owner'){
       $('accountNotice').textContent='You have full Owner access. Review new member registrations below.';
@@ -1334,7 +1372,7 @@ h2{text-wrap:balance}
     var review=e.target.closest('[data-review-user]');
     if(review){
       review.disabled=true;
-      try{await callAccounts('review_account',{user_id:review.dataset.reviewUser,status:review.dataset.reviewStatus});say('Member account updated.');await refreshAccounts();}
+      try{await callAccounts('review_account',{user_id:review.dataset.reviewUser,status:review.dataset.reviewStatus});say('Member account updated.');await refreshAccounts();await refreshMembers();}
       catch(error){say(error.message);review.disabled=false;}
       return;
     }
@@ -1348,15 +1386,16 @@ h2{text-wrap:balance}
   $('profileSettingsForm').addEventListener('submit',async function(e){
     e.preventDefault();
     var file=$('accountAvatarFile').files[0];
-    if(!file){say('Choose a profile picture first.');return;}
     try{
-      say('Saving profile picture…');
-      var image=await encodeImage(file);
-      var result=await callAccounts('update_profile',{image_base64:image.base64,image_type:image.type});
+      say('Saving profile…');
+      var image=file?await encodeImage(file):null;
+      var payload={username:$('accountProfileUsername').value.trim(),bio:$('accountProfileBio').value.trim()};
+      if(image){payload.image_base64=image.base64;payload.image_type=image.type;}
+      var result=await callAccounts('update_profile',payload);
       currentProfile=result.profile;
       $('accountAvatarFile').value='';
-      say('Profile picture updated.');
-      await renderAccount();
+      say('Profile updated.');
+      await renderAccount();await refreshMembers();
     }catch(error){say(error.message);}
   });
   $('playerForm').addEventListener('submit',async function(e){
