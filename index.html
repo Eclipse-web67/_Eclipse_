@@ -376,6 +376,9 @@ h2{text-wrap:balance}
 @media(prefers-reduced-motion:reduce){.admin-dialog *{transition:none!important}}
 
 
+.account-link{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:1rem;z-index:21;display:inline-flex;align-items:center;justify-content:center;padding:.5rem 1rem;border-radius:999px;text-decoration:none;font-size:.95rem;font-weight:700;color:#fff;white-space:nowrap;transition:background .2s,transform .2s}
+.account-link:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
+@media(max-width:640px){.account-link{top:calc(env(safe-area-inset-top,0px) + 64px);right:.8rem;padding:.42rem .85rem;font-size:.84rem}}
 /* account and approval panel */
 .account-tabs{display:flex;flex-wrap:wrap;margin:0 0 1.2rem!important}
 .account-tabs button{flex:1 1 auto}
@@ -405,7 +408,8 @@ h2{text-wrap:balance}
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="prog"></div>
 
-<nav class="nav glass" aria-label="Main"><a href="#about">About</a><a href="#roster">Roster</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a href="#account" data-open-account>Account</a><a class="cta-pill" href="#join">Join</a></nav>
+<nav class="nav glass" aria-label="Main"><a href="#about">About</a><a href="#roster">Roster</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a class="cta-pill" href="#join">Join</a></nav>
+<a class="account-link glass" href="#account" data-open-account>Account</a>
 
 <nav class="rail" aria-label="Sections"><a href="#about" data-t="About" aria-label="About"></a><a href="#play" data-t="Values" aria-label="Values"></a><a href="#results" data-t="Results" aria-label="Results"></a><a href="#story" data-t="Story" aria-label="Story"></a><a href="#roster" data-t="Roster" aria-label="Roster"></a><a href="#rules" data-t="Rules" aria-label="Rules"></a><a href="#faq" data-t="FAQ" aria-label="FAQ"></a><a href="#join" data-t="Join" aria-label="Join"></a></nav>
 
