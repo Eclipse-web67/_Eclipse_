@@ -283,6 +283,10 @@ h2{text-wrap:balance}
 #admin button.secondary{background:#ffffff12;color:#fff}
 #admin .admin-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
 #admin .admin-status{color:#c9c9c9;min-height:1.5em;margin:.8rem 0}
+#admin .upload-hint{color:#aaa;font-size:.82rem;margin-top:-.6rem}
+#admin input[type="file"]{padding:.65rem;background:#080808a8}
+.av{overflow:hidden;padding:0}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 #admin .admin-record{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid #ffffff22}
 #admin .admin-record small{display:block;color:#aaa}
 #admin [hidden]{display:none!important}
@@ -449,10 +453,9 @@ h2{text-wrap:balance}
         <div class="admin-actions"><button id="adminLogout" class="secondary" type="button">Lock panel</button></div>
         <div class="admin-grid" style="margin-top:1.5rem">
           <form id="playerForm" hidden><h3>Add player</h3>
-            <label>Player name<input id="playerName" maxlength="40" required></label>
-            <label>Role / position<input id="playerRole" maxlength="40" placeholder="e.g. Captain, Player"></label>
-            <label>RIVALS rank<input id="playerRank" maxlength="40" placeholder="e.g. Diamond II"></label>
-            <label>Level<input id="playerLevel" type="number" min="0" step="1"></label>
+            <label>Player name<input id="playerName" maxlength="40" required placeholder="Enter player name"></label>
+            <label>Profile picture<input id="playerPicture" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label>
+            <small class="upload-hint">JPG, PNG, WEBP or GIF · Max 2 MB</small>
             <div class="admin-actions"><button type="submit">Add player</button></div>
           </form>
           <form id="matchForm" hidden><h3>Add match record</h3>
@@ -1041,7 +1044,7 @@ h2{text-wrap:balance}
   var dateText=function(v){if(!v)return '';var d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString();};
   var renderPlayers=function(rows){
     var ul=document.querySelector('.roster');
-    if(ul)ul.innerHTML=rows.length?rows.map(function(x,i){var initials=x.display_name.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();return '<li><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+esc(initials)+'</span><span class="h">'+esc(x.display_name)+'</span><span class="r">'+esc([x.role,x.rank,x.level!=null?'Lv. '+x.level:''].filter(Boolean).join(' · '))+'</span></li>';}).join(''):'<li class="empty-row">Our player list and roles will be added as the official roster is announced.</li>';
+    if(ul)ul.innerHTML=rows.length?rows.map(function(x,i){var initials=x.display_name.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();var avatar=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(initials);return '<li><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span></li>';}).join(''):'<li class="empty-row">Our player list will be added as the official roster is announced.</li>';
   };
   var renderMatches=function(rows){
     var ul=document.querySelector('.results');
@@ -1057,10 +1060,10 @@ h2{text-wrap:balance}
     var p=await db.from('players').select('*').order('display_name');
     var m=await db.from('matches').select('*').order('played_at',{ascending:false});
     if(p.error||m.error){say('Could not load management records.');return;}
-    $('adminPlayers').innerHTML=(p.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.display_name)+'<small>'+esc([x.role,x.rank,x.level!=null?'Level '+x.level:''].filter(Boolean).join(' · '))+'</small></span><button class="secondary" data-del-player="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No players yet.</p>';
+    $('adminPlayers').innerHTML=(p.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.display_name)+'</span><button class="secondary" data-del-player="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No players yet.</p>';
     $('adminMatches').innerHTML=(m.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.opponent)+'<small>'+esc(dateText(x.played_at)+' · '+x.our_score+'–'+x.opponent_score)+'</small></span><button class="secondary" data-del-match="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No matches yet.</p>';
   };
-  $('playerForm').addEventListener('submit',async function(e){e.preventDefault();try{await callAdmin('add_player',{display_name:$('playerName').value.trim(),role:$('playerRole').value.trim(),rank:$('playerRank').value.trim(),level:$('playerLevel').value===''?null:Number($('playerLevel').value)});e.target.reset();e.target.hidden=true;say('Player added.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}});
+  $('playerForm').addEventListener('submit',async function(e){e.preventDefault();var file=$('playerPicture').files[0];if(!file){say('Please choose a profile picture.');return;}if(file.size>2*1024*1024){say('Please choose an image under 2 MB.');return;}try{say('Uploading player…');var bytes=new Uint8Array(await file.arrayBuffer()),binary='';for(var i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);await callAdmin('add_player',{display_name:$('playerName').value.trim(),image_base64:btoa(binary),image_type:file.type});e.target.reset();e.target.hidden=true;say('Player added.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}});
   $('matchForm').addEventListener('submit',async function(e){e.preventDefault();try{await callAdmin('add_match',{opponent:$('matchOpponent').value.trim(),our_score:Number($('ourScore').value),opponent_score:Number($('opponentScore').value),played_at:$('matchDate').value});e.target.reset();e.target.hidden=true;say('Match record added.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}});
   document.addEventListener('click',async function(e){
     var p=e.target.closest('[data-del-player]'),m=e.target.closest('[data-del-match]');
