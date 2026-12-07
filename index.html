@@ -289,6 +289,25 @@ h2{text-wrap:balance}
 @media(max-width:640px){#admin .admin-grid{grid-template-columns:1fr}}
 
 
+/* admin pop-up */
+.admin-modal[hidden]{display:none!important}
+.admin-modal{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:1rem}
+.admin-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(12px)}
+.admin-dialog{position:relative;z-index:1;width:min(900px,100%);max-height:min(90vh,900px);overflow:auto}
+.admin-dialog .admin-card{position:relative;padding:clamp(1.2rem,3vw,2rem);border:1px solid #ffffff35;border-radius:24px;background:rgba(12,12,12,.96);backdrop-filter:blur(20px)}
+.admin-dialog .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.admin-dialog label{display:grid;gap:.4rem;color:#ddd;font-size:.9rem}
+.admin-dialog input{width:100%;min-width:0;padding:.8rem .9rem;border:1px solid #ffffff35;border-radius:12px;background:#080808;color:#fff;font:inherit}
+.admin-dialog button{font:inherit;cursor:pointer}
+.admin-dialog .admin-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.admin-dialog .admin-actions button{border:1px solid #ffffff55;border-radius:999px;padding:.7rem 1rem;background:#fff;color:#111;font-weight:700}
+.admin-dialog button.secondary{background:#ffffff12;color:#fff}
+.admin-dialog .admin-status{color:#ddd;min-height:1.5em;margin:.8rem 0}
+.admin-dialog .admin-record{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid #ffffff22}
+.admin-dialog .admin-record small{display:block;color:#aaa}
+.admin-dialog [hidden]{display:none!important}
+.admin-close{position:absolute;z-index:2;right:1.1rem;top:1.1rem;width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff12;color:#fff;font-size:1.6rem;line-height:1}
+@media(max-width:640px){.admin-dialog .admin-grid{grid-template-columns:1fr}.admin-dialog{max-height:94vh}}
 /* quick add controls */
 .manage-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .manage-heading h2{margin-bottom:1.2rem}
@@ -414,44 +433,44 @@ h2{text-wrap:balance}
 </div></section>
 </main>
 
-<section id="admin"><div class="wrap admin-shell">
-  <div class="panel glass reveal admin-card">
-    <span class="eyebrow"><b>09</b>Admin</span>
-    <h2 class="split">Eclipse admin</h2>
-    <p>Sign in with an authorized admin account to manage the public roster and match records.</p>
-    <form id="adminLogin" class="admin-grid" autocomplete="on">
-      <label>Email<input id="adminEmail" type="email" autocomplete="username" required></label>
-      <label>Password<input id="adminPassword" type="password" autocomplete="current-password" required></label>
-      <div class="admin-actions"><button type="submit">Sign in</button></div>
-    </form>
-    <div id="adminStatus" class="admin-status" role="status" aria-live="polite"></div>
-    <div id="adminTools" hidden>
-      <div class="admin-actions"><button id="adminLogout" class="secondary" type="button">Sign out</button></div>
-      <div class="admin-grid" style="margin-top:1.5rem">
-        <form id="playerForm">
-          <h3>Add player</h3>
-          <label>Player name<input id="playerName" maxlength="40" required></label>
-          <label>Role / position<input id="playerRole" maxlength="40" placeholder="e.g. Captain, Player"></label>
-          <label>RIVALS rank<input id="playerRank" maxlength="40" placeholder="e.g. Diamond II"></label>
-          <label>Level<input id="playerLevel" type="number" min="0" step="1"></label>
-          <div class="admin-actions"><button type="submit">Add player</button></div>
-        </form>
-        <form id="matchForm">
-          <h3>Add match record</h3>
-          <label>Opponent / team<input id="matchOpponent" maxlength="80" required></label>
-          <label>Our score<input id="ourScore" type="number" min="0" step="1" required></label>
-          <label>Opponent score<input id="opponentScore" type="number" min="0" step="1" required></label>
-          <label>Match date<input id="matchDate" type="date" required></label>
-          <div class="admin-actions"><button type="submit">Add match</button></div>
-        </form>
-      </div>
-      <div class="admin-grid" style="margin-top:1.5rem">
-        <div><h3>Current players</h3><div id="adminPlayers"></div></div>
-        <div><h3>Match records</h3><div id="adminMatches"></div></div>
+<div id="admin" class="admin-modal" hidden>
+  <div class="admin-backdrop" data-close-admin></div>
+  <section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <button class="admin-close" type="button" data-close-admin aria-label="Close admin panel">×</button>
+    <div class="panel glass admin-card">
+      <span class="eyebrow">_Eclipse_ · Admin</span><h2 id="adminTitle">Admin access</h2>
+      <p>Enter the private access word to manage the roster and match records.</p>
+      <form id="adminLogin" class="admin-grid" autocomplete="off">
+        <label>Access word<input id="adminAccessWord" type="password" autocomplete="off" required placeholder="Enter access word"></label>
+        <div class="admin-actions"><button type="submit">Unlock</button></div>
+      </form>
+      <div id="adminStatus" class="admin-status" role="status" aria-live="polite"></div>
+      <div id="adminTools" hidden>
+        <div class="admin-actions"><button id="adminLogout" class="secondary" type="button">Lock panel</button></div>
+        <div class="admin-grid" style="margin-top:1.5rem">
+          <form id="playerForm" hidden><h3>Add player</h3>
+            <label>Player name<input id="playerName" maxlength="40" required></label>
+            <label>Role / position<input id="playerRole" maxlength="40" placeholder="e.g. Captain, Player"></label>
+            <label>RIVALS rank<input id="playerRank" maxlength="40" placeholder="e.g. Diamond II"></label>
+            <label>Level<input id="playerLevel" type="number" min="0" step="1"></label>
+            <div class="admin-actions"><button type="submit">Add player</button></div>
+          </form>
+          <form id="matchForm" hidden><h3>Add match record</h3>
+            <label>Opponent / team<input id="matchOpponent" maxlength="80" required></label>
+            <label>Our score<input id="ourScore" type="number" min="0" step="1" required></label>
+            <label>Opponent score<input id="opponentScore" type="number" min="0" step="1" required></label>
+            <label>Match date<input id="matchDate" type="date" required></label>
+            <div class="admin-actions"><button type="submit">Add match</button></div>
+          </form>
+        </div>
+        <div class="admin-grid" style="margin-top:1.5rem">
+          <div><h3>Current players</h3><div id="adminPlayers"></div></div>
+          <div><h3>Match records</h3><div id="adminMatches"></div></div>
+        </div>
       </div>
     </div>
-  </div>
-</div></section>
+  </section>
+</div>
 
 <div class="marquee" aria-hidden="true"><div class="track"><span>_Eclipse_</span><span>_Eclipse_</span><span>_Eclipse_</span><span>_Eclipse_</span><span>_Eclipse_</span></div></div>
 <footer>
@@ -997,16 +1016,27 @@ h2{text-wrap:balance}
   if(!window.supabase||!window.supabase.createClient)return;
   var db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   var $=function(id){return document.getElementById(id);};
-  var status=$('adminStatus'),tools=$('adminTools'),login=$('adminLogin');
-  document.addEventListener('click',function(e){
-    var b=e.target.closest('[data-open-form]');if(!b)return;
-    var form=$(b.dataset.openForm);var loggedIn=tools&&!tools.hidden;
-    if(!loggedIn){say('Sign in once below to add or edit clan records.');$('admin').scrollIntoView({behavior:'smooth'});$('adminEmail').focus({preventScroll:true});return;}
-    form.hidden=false;form.scrollIntoView({behavior:'smooth',block:'center'});
-    var first=form.querySelector('input');if(first)first.focus({preventScroll:true});
-  });
-
+  var status=$('adminStatus'),tools=$('adminTools'),login=$('adminLogin'),accessWord=sessionStorage.getItem('eclipseAdminWord')||'';
   var say=function(t){if(status)status.textContent=t;};
+  var adminModal=$('admin');
+  var openAdmin=function(formId){
+    adminModal.hidden=false;document.body.style.overflow='hidden';
+    if(accessWord){tools.hidden=false;login.hidden=true;if(formId){var f=$(formId);f.hidden=false;var first=f.querySelector('input');if(first)first.focus({preventScroll:true});}refreshAdmin();}
+    else{tools.hidden=true;login.hidden=false;$('adminAccessWord').focus({preventScroll:true});}
+  };
+  var closeAdmin=function(){adminModal.hidden=true;document.body.style.overflow='';};
+  document.addEventListener('click',function(e){var add=e.target.closest('[data-open-form]');if(add){openAdmin(add.dataset.openForm);return;}if(e.target.closest('[data-close-admin]'))closeAdmin();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!adminModal.hidden)closeAdmin();});
+  var callAdmin=async function(action,data){
+    var response=await fetch(SUPABASE_URL+'/functions/v1/eclipse-admin',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify(Object.assign({action:action,access_word:accessWord},data||{}))});
+    var result=await response.json().catch(function(){return {};});if(!response.ok)throw new Error(result.error||'Admin request failed.');return result;
+  };
+  login.addEventListener('submit',async function(e){
+    e.preventDefault();var entered=$('adminAccessWord').value;say('Checking access…');
+    try{var response=await fetch(SUPABASE_URL+'/functions/v1/eclipse-admin',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify({action:'verify',access_word:entered})});var result=await response.json().catch(function(){return {};});if(!response.ok)throw new Error(result.error||'Access could not be verified.');accessWord=entered;sessionStorage.setItem('eclipseAdminWord',entered);login.hidden=true;tools.hidden=false;$('adminAccessWord').value='';say('Unlocked. You can now manage the live clan records.');await refreshAdmin();}
+    catch(err){say(err.message);accessWord='';sessionStorage.removeItem('eclipseAdminWord');}
+  });
+  $('adminLogout').addEventListener('click',function(){accessWord='';sessionStorage.removeItem('eclipseAdminWord');tools.hidden=true;login.hidden=false;$('adminAccessWord').value='';$('playerForm').hidden=true;$('matchForm').hidden=true;say('Admin panel locked.');});
   var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
   var dateText=function(v){if(!v)return '';var d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString();};
   var renderPlayers=function(rows){
@@ -1030,25 +1060,15 @@ h2{text-wrap:balance}
     $('adminPlayers').innerHTML=(p.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.display_name)+'<small>'+esc([x.role,x.rank,x.level!=null?'Level '+x.level:''].filter(Boolean).join(' · '))+'</small></span><button class="secondary" data-del-player="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No players yet.</p>';
     $('adminMatches').innerHTML=(m.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.opponent)+'<small>'+esc(dateText(x.played_at)+' · '+x.our_score+'–'+x.opponent_score)+'</small></span><button class="secondary" data-del-match="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No matches yet.</p>';
   };
-  var checkAdmin=async function(){
-    var u=await db.auth.getUser();
-    if(!u.data.user){tools.hidden=true;login.hidden=false;return false;}
-    var a=await db.from('admin_users').select('user_id').eq('user_id',u.data.user.id).maybeSingle();
-    if(a.error||!a.data){tools.hidden=true;login.hidden=false;await db.auth.signOut();say('This account is not on the Eclipse admin list.');return false;}
-    login.hidden=true;tools.hidden=false;say('Signed in. Changes are shared with everyone visiting the site.');
-    await refreshAdmin();return true;
-  };
-  login.addEventListener('submit',async function(e){e.preventDefault();say('Signing in…');var r=await db.auth.signInWithPassword({email:$('adminEmail').value,password:$('adminPassword').value});if(r.error){say(r.error.message);return;}await checkAdmin();});
-  $('adminLogout').addEventListener('click',async function(){await db.auth.signOut();tools.hidden=true;login.hidden=false;say('Signed out.');});
-  $('playerForm').addEventListener('submit',async function(e){e.preventDefault();var r=await db.from('players').insert({display_name:$('playerName').value.trim(),role:$('playerRole').value.trim(),rank:$('playerRank').value.trim(),level:$('playerLevel').value===''?null:Number($('playerLevel').value)});if(r.error){say(r.error.message);return;}e.target.reset();say('Player added.');await refreshAdmin();await refreshPublic();});
-  $('matchForm').addEventListener('submit',async function(e){e.preventDefault();var r=await db.from('matches').insert({opponent:$('matchOpponent').value.trim(),our_score:Number($('ourScore').value),opponent_score:Number($('opponentScore').value),played_at:$('matchDate').value});if(r.error){say(r.error.message);return;}e.target.reset();say('Match record added.');await refreshAdmin();await refreshPublic();});
+  $('playerForm').addEventListener('submit',async function(e){e.preventDefault();try{await callAdmin('add_player',{display_name:$('playerName').value.trim(),role:$('playerRole').value.trim(),rank:$('playerRank').value.trim(),level:$('playerLevel').value===''?null:Number($('playerLevel').value)});e.target.reset();e.target.hidden=true;say('Player added.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}});
+  $('matchForm').addEventListener('submit',async function(e){e.preventDefault();try{await callAdmin('add_match',{opponent:$('matchOpponent').value.trim(),our_score:Number($('ourScore').value),opponent_score:Number($('opponentScore').value),played_at:$('matchDate').value});e.target.reset();e.target.hidden=true;say('Match record added.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}});
   document.addEventListener('click',async function(e){
     var p=e.target.closest('[data-del-player]'),m=e.target.closest('[data-del-match]');
-    if(p){if(!confirm('Remove this player from the public roster?'))return;var r=await db.from('players').delete().eq('id',p.dataset.delPlayer);if(r.error){say(r.error.message);return;}say('Player removed.');await refreshAdmin();await refreshPublic();}
-    if(m){if(!confirm('Remove this match record?'))return;var r=await db.from('matches').delete().eq('id',m.dataset.delMatch);if(r.error){say(r.error.message);return;}say('Match removed.');await refreshAdmin();await refreshPublic();}
+    if(p){if(!confirm('Remove this player from the public roster?'))return;try{await callAdmin('delete_player',{id:p.dataset.delPlayer});say('Player removed.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}}
+    if(m){if(!confirm('Remove this match record?'))return;try{await callAdmin('delete_match',{id:m.dataset.delMatch});say('Match removed.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}}
   });
   db.channel('eclipse-public-data').on('postgres_changes',{event:'*',schema:'public',table:'players'},refreshPublic).on('postgres_changes',{event:'*',schema:'public',table:'matches'},refreshPublic).subscribe();
-  refreshPublic();checkAdmin();
+  refreshPublic();
 })();
 </script>
 
