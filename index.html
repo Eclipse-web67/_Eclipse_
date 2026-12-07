@@ -818,8 +818,6 @@ img{max-width:100%}
         <label>Player name<input id="playerName" maxlength="40" required placeholder="Enter player name"></label>
         <label>RIVALS rank<input id="playerRank" maxlength="40" placeholder="e.g. Diamond II"></label>
         <label>Level<input id="playerLevel" type="number" min="0" step="1" placeholder="e.g. 250"></label>
-        <label id="playerPictureLabel">Profile picture<input id="playerPicture" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label>
-        <small id="playerPictureHint" class="upload-hint">JPG, PNG, WEBP or GIF · Max 2 MB</small>
         <label>Stats image (optional)<input id="playerStatsImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
         <small class="upload-hint">Upload a stats screenshot. It appears in a dropdown on the player card · Max 2 MB</small>
         <div class="admin-actions"><button type="submit">Add player</button></div>
@@ -1434,10 +1432,6 @@ img{max-width:100%}
       $('playerForm').reset();currentPlayerEditId=player?player.id:null;
       $('playerModalTitle').textContent=player?'Edit my player profile':'Create my player profile';
       $('playerForm').querySelector('button[type="submit"]').textContent=player?'Save changes':'Create player profile';
-      var memberProfile=currentProfile.role==='member';
-      $('playerPictureLabel').hidden=memberProfile;
-      $('playerPictureHint').hidden=memberProfile;
-      $('playerPicture').required=!memberProfile&&!player;
       if(player){
         $('playerName').value=player.display_name||'';
                 $('playerRank').value=player.rank||'';
@@ -1450,7 +1444,7 @@ img{max-width:100%}
   var openFormModal=function(formId){
     if(!currentProfile||currentProfile.role!=='owner'||currentProfile.status!=='approved'){openAccount();say('Log in with the Owner account to manage clan records.');return;}
     if(formId==='playerForm'){
-      currentPlayerEditId=null;$('playerForm').reset();$('playerPictureLabel').hidden=false;$('playerPictureHint').hidden=false;$('playerPicture').required=true;
+      currentPlayerEditId=null;$('playerForm').reset();
       $('playerModalTitle').textContent='Add player';$('playerForm').querySelector('button[type="submit"]').textContent='Add player';
     }
     var modal=formId==='playerForm'?playerModal:matchModal;modal.hidden=false;document.body.style.overflow='hidden';
@@ -1584,7 +1578,7 @@ img{max-width:100%}
     }catch(error){say(error.message);}
   });
   $('accountLogout').addEventListener('click',async function(){
-    await db.auth.signOut();session=null;currentProfile=null;myPlayerId=null;currentPlayerEditId=null;$('playerPicture').required=true;$('publicAddMatch').hidden=true;$('accountLogged').hidden=true;$('accountAuth').hidden=false;$('topAccountAvatar').textContent='A';$('topAccountLabel').textContent='Account';showAccountView('login');say('You have logged out.');await refreshPublic();
+    await db.auth.signOut();session=null;currentProfile=null;myPlayerId=null;currentPlayerEditId=null;$('publicAddMatch').hidden=true;$('accountLogged').hidden=true;$('accountAuth').hidden=false;$('topAccountAvatar').textContent='A';$('topAccountLabel').textContent='Account';showAccountView('login');say('You have logged out.');await refreshPublic();
   });
   $('accountRefresh').addEventListener('click',refreshAccounts);
   $('openClanAdmin').addEventListener('click',function(){accountModal.hidden=true;openAdmin();});
@@ -1630,16 +1624,14 @@ img{max-width:100%}
     }catch(error){say(error.message);}
   });
   $('playerForm').addEventListener('submit',async function(e){
-    e.preventDefault();var file=$('playerPicture').files[0],statsFile=$('playerStatsImage').files[0],isMember=currentProfile&&currentProfile.role==='member';
-    if(!isMember&&!file&&!currentPlayerEditId){say('Please choose a profile picture.');return;}
+    e.preventDefault();var statsFile=$('playerStatsImage').files[0];
     try{
-      say('Saving player profile…');var profile=!isMember&&file?await encodeImage(file):null,stats=await encodeImage(statsFile);
+      say('Saving player profile…');var stats=await encodeImage(statsFile);
       var payload={display_name:$('playerName').value.trim(),role:'',rank:$('playerRank').value.trim(),level:$('playerLevel').value===''?null:Number($('playerLevel').value)};
-      if(profile){payload.image_base64=profile.base64;payload.image_type=profile.type;}
       if(stats){payload.stats_image_base64=stats.base64;payload.stats_image_type=stats.type;}
       if(currentPlayerEditId){payload.id=currentPlayerEditId;await callAdmin('update_player',payload);}
       else await callAdmin('add_player',payload);
-      e.target.reset();currentPlayerEditId=null;$('playerPicture').required=true;playerModal.hidden=true;document.body.style.overflow='';say('Player profile saved.');await refreshAdmin();await refreshPublic();
+      e.target.reset();currentPlayerEditId=null;playerModal.hidden=true;document.body.style.overflow='';say('Player profile saved.');await refreshAdmin();await refreshPublic();
     }catch(error){say(error.message);}
   });
   $('matchForm').addEventListener('submit',async function(e){
