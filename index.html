@@ -288,6 +288,12 @@ h2{text-wrap:balance}
 #admin [hidden]{display:none!important}
 @media(max-width:640px){#admin .admin-grid{grid-template-columns:1fr}}
 
+
+/* quick add controls */
+.manage-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.manage-heading h2{margin-bottom:1.2rem}
+.add-inline{flex:0 0 42px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;font:400 1.8rem/1 var(--body);cursor:pointer;transition:background .2s,transform .2s}
+.add-inline:hover{background:#fff;color:#000;transform:rotate(90deg)}
 </style>
 </head>
 <body id="top">
@@ -346,7 +352,7 @@ h2{text-wrap:balance}
 
 <section id="results"><div class="wrap">
   <div class="panel glass reveal" data-from="-1">
-    <h2 class="split">Match record</h2>
+    <div class="manage-heading"><h2 class="split">Match record</h2><button class="add-inline" type="button" data-open-form="matchForm" aria-label="Add match">+</button></div>
     <ul class="results">
       <li class="empty-row">Official match results will be posted here as the clan competes.</li>
     </ul>
@@ -367,7 +373,7 @@ h2{text-wrap:balance}
 
 <section id="roster"><div class="wrap">
   <div class="panel glass right reveal" data-from="1">
-    <h2 class="split">Meet the squad</h2>
+    <div class="manage-heading"><h2 class="split">Meet the squad</h2><button class="add-inline" type="button" data-open-form="playerForm" aria-label="Add player">+</button></div>
     <ul class="roster">
       <li class="empty-row">Our player list and roles will be added as the official roster is announced.</li>
     </ul>
@@ -992,6 +998,14 @@ h2{text-wrap:balance}
   var db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   var $=function(id){return document.getElementById(id);};
   var status=$('adminStatus'),tools=$('adminTools'),login=$('adminLogin');
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-open-form]');if(!b)return;
+    var form=$(b.dataset.openForm);var loggedIn=tools&&!tools.hidden;
+    if(!loggedIn){say('Sign in once below to add or edit clan records.');$('admin').scrollIntoView({behavior:'smooth'});$('adminEmail').focus({preventScroll:true});return;}
+    form.hidden=false;form.scrollIntoView({behavior:'smooth',block:'center'});
+    var first=form.querySelector('input');if(first)first.focus({preventScroll:true});
+  });
+
   var say=function(t){if(status)status.textContent=t;};
   var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
   var dateText=function(v){if(!v)return '';var d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString();};
