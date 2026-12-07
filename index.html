@@ -411,6 +411,14 @@ h2{text-wrap:balance}
 #accountLogged h3{margin:1.25rem 0 .45rem;font:700 1.05rem var(--display)}
 #accountLogged>p{color:#bbb}
 @media(max-width:640px){.account-record{align-items:flex-start;flex-direction:column}.account-record-actions{width:100%}.account-record-actions button{flex:1}}
+/* player rank and level dropdown */
+.player-info{grid-column:1/-1;width:100%;margin-top:.55rem}
+.player-info summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.07);font-size:.82rem;font-weight:700;cursor:pointer}
+.player-info summary::-webkit-details-marker{display:none}
+.player-info summary::after{content:"⌄";font-size:1rem;transition:transform .2s}
+.player-info[open] summary::after{transform:rotate(180deg)}
+.player-info>div{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.55rem}
+.player-info>div span{padding:.45rem .7rem;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(255,255,255,.06);font-size:.82rem}
 /* player stats dropdown */
 /* Keep the stats control in its own full-width row beneath each player. */
 .roster li.roster-player{grid-template-columns:2rem 2.4rem minmax(0,1fr) auto;align-items:center}
@@ -627,6 +635,9 @@ h2{text-wrap:balance}
       <span class="eyebrow">_Eclipse_ · Roster</span><h2 id="playerModalTitle">Add player</h2>
       <form id="playerForm" class="admin-grid">
         <label>Player name<input id="playerName" maxlength="40" required placeholder="Enter player name"></label>
+        <label>Role / position<input id="playerRole" maxlength="40" placeholder="e.g. Captain, Player"></label>
+        <label>RIVALS rank<input id="playerRank" maxlength="40" placeholder="e.g. Diamond II"></label>
+        <label>Level<input id="playerLevel" type="number" min="0" step="1" placeholder="e.g. 250"></label>
         <label>Profile picture<input id="playerPicture" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label>
         <small class="upload-hint">JPG, PNG, WEBP or GIF · Max 2 MB</small>
         <label>Stats image (optional)<input id="playerStatsImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
@@ -1259,8 +1270,10 @@ h2{text-wrap:balance}
     if(ul)ul.innerHTML=rows.length?rows.map(function(x,i){
       var initials=x.display_name.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();
       var avatar=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(initials);
+      var info=[x.role,x.rank,x.level!=null&&x.level!==''?'Level '+x.level:''].filter(Boolean);
+      var rankInfo=info.length?'<details class="player-info"><summary>Rank &amp; player info</summary><div>'+info.map(function(v){return '<span>'+esc(v)+'</span>';}).join('')+'</div></details>':'';
       var stats=x.stats_image_url?'<details class="player-stats"><summary>Stats</summary><img src="'+esc(x.stats_image_url)+'" alt="'+esc(x.display_name)+' stats image" loading="lazy"></details>':'';
-      return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span>'+stats+'</li>';
+      return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span>'+rankInfo+stats+'</li>';
     }).join(''):'<li class="empty-row">Our player list will be added as the official roster is announced.</li>';
   };
   var renderMatches=function(rows){
@@ -1281,7 +1294,7 @@ h2{text-wrap:balance}
     var p=await db.from('players').select('*').order('display_name');
     var m=await db.from('matches').select('*').order('played_at',{ascending:false});
     if(p.error||m.error){say('Could not load management records.');return;}
-    $('adminPlayers').innerHTML=(p.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.display_name)+'</span><button class="secondary" data-del-player="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No players yet.</p>';
+    $('adminPlayers').innerHTML=(p.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.display_name)+'<small>'+esc([x.role,x.rank,x.level!=null?'Level '+x.level:''].filter(Boolean).join(' · '))+'</small></span><button class="secondary" data-del-player="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No players yet.</p>';
     $('adminMatches').innerHTML=(m.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.opponent)+'<small>'+esc(dateText(x.played_at)+' · '+x.our_score+'–'+x.opponent_score)+'</small></span><button class="secondary" data-del-match="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No matches yet.</p>';
   };
   var renderAccount=async function(){
@@ -1384,7 +1397,7 @@ h2{text-wrap:balance}
     if(!file){say('Please choose a profile picture.');return;}
     try{
       say('Uploading player…');var profile=await encodeImage(file),stats=await encodeImage(statsFile);
-      await callAdmin('add_player',{display_name:$('playerName').value.trim(),image_base64:profile.base64,image_type:profile.type,stats_image_base64:stats?stats.base64:null,stats_image_type:stats?stats.type:null});
+      await callAdmin('add_player',{display_name:$('playerName').value.trim(),role:$('playerRole').value.trim(),rank:$('playerRank').value.trim(),level:$('playerLevel').value===''?null:Number($('playerLevel').value),image_base64:profile.base64,image_type:profile.type,stats_image_base64:stats?stats.base64:null,stats_image_type:stats?stats.type:null});
       e.target.reset();playerModal.hidden=true;document.body.style.overflow='';say('Player added.');await refreshAdmin();await refreshPublic();
     }catch(error){say(error.message);}
   });
