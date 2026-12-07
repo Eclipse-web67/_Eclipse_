@@ -375,6 +375,18 @@ h2{text-wrap:balance}
 }
 @media(prefers-reduced-motion:reduce){.admin-dialog *{transition:none!important}}
 
+
+/* player stats dropdown */
+.roster li.roster-player{grid-template-columns:2rem 2.4rem minmax(0,1fr) auto;align-items:center}
+.player-stats{position:relative;justify-self:end;min-width:76px}
+.player-stats summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.42rem .75rem;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.07);font-size:.82rem;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s}
+.player-stats summary::-webkit-details-marker{display:none}
+.player-stats summary::after{content:"⌄";font-size:1rem;transition:transform .2s}
+.player-stats[open] summary{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.5)}
+.player-stats[open] summary::after{transform:rotate(180deg)}
+.player-stats img{position:absolute;z-index:5;right:0;top:calc(100% + .55rem);width:min(300px,75vw);max-height:360px;object-fit:contain;padding:.5rem;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:#101014;box-shadow:0 16px 45px rgba(0,0,0,.7)}
+@media(max-width:700px){.roster li.roster-player{grid-template-columns:2.4rem minmax(0,1fr) auto;gap:.55rem}.roster-player .n{display:none}.player-stats{min-width:68px}.player-stats summary{padding:.38rem .6rem}}
+
 </style>
 </head>
 <body id="top">
@@ -527,6 +539,8 @@ h2{text-wrap:balance}
         <label>Player name<input id="playerName" maxlength="40" required placeholder="Enter player name"></label>
         <label>Profile picture<input id="playerPicture" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label>
         <small class="upload-hint">JPG, PNG, WEBP or GIF · Max 2 MB</small>
+        <label>Stats image (optional)<input id="playerStatsImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+        <small class="upload-hint">Upload a stats screenshot. It appears in a dropdown on the player card · Max 2 MB</small>
         <div class="admin-actions"><button type="submit">Add player</button></div>
       </form>
     </div>
@@ -1119,7 +1133,7 @@ h2{text-wrap:balance}
   var dateText=function(v){if(!v)return '';var d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString();};
   var renderPlayers=function(rows){
     var ul=document.querySelector('.roster');
-    if(ul)ul.innerHTML=rows.length?rows.map(function(x,i){var initials=x.display_name.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();var avatar=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(initials);return '<li><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span></li>';}).join(''):'<li class="empty-row">Our player list will be added as the official roster is announced.</li>';
+    if(ul)ul.innerHTML=rows.length?rows.map(function(x,i){var initials=x.display_name.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();var avatar=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(initials);var stats=x.stats_image_url?'<details class="player-stats"><summary>Stats</summary><img src="'+esc(x.stats_image_url)+'" alt="'+esc(x.display_name)+' stats image" loading="lazy"></details>':'';return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span>'+stats+'</li>';}).join(''):'<li class="empty-row">Our player list will be added as the official roster is announced.</li>';
   };
   var renderMatches=function(rows){
     var ul=document.querySelector('.results');
@@ -1138,7 +1152,8 @@ h2{text-wrap:balance}
     $('adminPlayers').innerHTML=(p.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.display_name)+'</span><button class="secondary" data-del-player="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No players yet.</p>';
     $('adminMatches').innerHTML=(m.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.opponent)+'<small>'+esc(dateText(x.played_at)+' · '+x.our_score+'–'+x.opponent_score)+'</small></span><button class="secondary" data-del-match="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No matches yet.</p>';
   };
-  $('playerForm').addEventListener('submit',async function(e){e.preventDefault();var file=$('playerPicture').files[0];if(!file){say('Please choose a profile picture.');return;}if(file.size>2*1024*1024){say('Please choose an image under 2 MB.');return;}try{say('Uploading player…');var bytes=new Uint8Array(await file.arrayBuffer()),binary='';for(var i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);await callAdmin('add_player',{display_name:$('playerName').value.trim(),image_base64:btoa(binary),image_type:file.type});e.target.reset();playerModal.hidden=true;document.body.style.overflow='';say('Player added.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}});
+  var encodeImage=async function(file){if(!file)return null;if(file.size>2*1024*1024)throw new Error('Each image must be under 2 MB.');var bytes=new Uint8Array(await file.arrayBuffer()),binary='';for(var i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return {base64:btoa(binary),type:file.type};};
+  $('playerForm').addEventListener('submit',async function(e){e.preventDefault();var file=$('playerPicture').files[0],statsFile=$('playerStatsImage').files[0];if(!file){say('Please choose a profile picture.');return;}try{say('Uploading player…');var profile=await encodeImage(file),stats=await encodeImage(statsFile);await callAdmin('add_player',{display_name:$('playerName').value.trim(),image_base64:profile.base64,image_type:profile.type,stats_image_base64:stats?stats.base64:null,stats_image_type:stats?stats.type:null});e.target.reset();playerModal.hidden=true;document.body.style.overflow='';say('Player added.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}});
   $('matchForm').addEventListener('submit',async function(e){e.preventDefault();try{await callAdmin('add_match',{opponent:$('matchOpponent').value.trim(),our_score:Number($('ourScore').value),opponent_score:Number($('opponentScore').value),played_at:$('matchDate').value});e.target.reset();matchModal.hidden=true;document.body.style.overflow='';say('Match record added.');await refreshAdmin();await refreshPublic();}catch(err){say(err.message);}});
   document.addEventListener('click',async function(e){
     var p=e.target.closest('[data-del-player]'),m=e.target.closest('[data-del-match]');
