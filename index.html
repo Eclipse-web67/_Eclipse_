@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -265,6 +264,13 @@ h2{text-wrap:balance}
 .rail a:hover::after{opacity:1;transform:translate(0,-50%)}
 @media(max-width:900px){.rail{display:none}}
 
+
+.empty-row{display:block!important;grid-column:1/-1!important;padding:1.15rem .6rem!important;color:var(--muted);font-size:.98rem;border-top:1px solid rgba(255,255,255,.14);list-style:none}
+.stats b{font-size:clamp(1.05rem,2.8vw,1.8rem);overflow-wrap:anywhere}
+[data-discord][aria-disabled="true"]{opacity:.72;cursor:not-allowed}
+.foot nav a[hidden]{display:none}
+@media(max-width:420px){.nav{gap:0;padding:.25rem}.nav a{padding:.42rem .48rem;font-size:.76rem}.hero{padding-inline:1rem}.hero h1{font-size:clamp(3.2rem,17vw,5.2rem)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .hero-text>*,.js h1 .l{animation:none!important}.js .reveal{opacity:1!important;transform:none!important;transition:none!important}.glass::after{display:none}}
 </style>
 </head>
 <body id="top">
@@ -291,8 +297,8 @@ h2{text-wrap:balance}
 <section id="about"><div class="wrap">
   <div class="panel glass reveal" data-from="-1">
     <h2 class="split">Who we are</h2>
-    <p>Eclipse is a team that queues together, reviews matches together and climbs together. Replace this with your clan’s story: when you started, what you play for and what sets you apart.</p>
-    <p>New and returning players are welcome if they communicate and play for the team.</p>
+    <p>Eclipse is built around teamwork, steady improvement and respect. We bring players together to enjoy RIVALS, learn from every match and compete with a team-first mindset.</p>
+    <p>Recruitment is open to players who communicate clearly, support their teammates and want to keep improving.</p>
     <dl>
       <div><dt>Game</dt><dd>Rivals</dd></div>
       <div><dt>Focus</dt><dd>Ranked + casual</dd></div>
@@ -300,24 +306,24 @@ h2{text-wrap:balance}
     </dl>
   </div>
   <div class="stats glass reveal" data-from="0" data-count>
-    <div><b data-n="12">12</b><span>Members</span></div>
-    <div><b data-n="3">3</b><span>Match nights a week</span></div>
-    <div><b data-n="68" data-s="%">68%</b><span>Win rate</span></div>
-    <div><b>2026</b><span>Founded</span></div>
+    <div><b>RIVALS</b><span>The game</span></div>
+    <div><b>OPEN</b><span>Recruitment</span></div>
+    <div><b>TEAM FIRST</b><span>Our mindset</span></div>
+    <div><b>GROWING</b><span>The mission</span></div>
   </div>
 </div></section>
 
 <section id="play"><div class="wrap">
   <h2 class="split">What we’re about</h2>
   <div class="cards">
-    <div class="card glass reveal" data-from="0"><i class="ph p1"></i><h3>Play to win</h3><p>Ranked climbs, scrims and tournaments with a set roster and clear roles.</p></div>
-    <div class="card glass reveal" data-from="0"><i class="ph p2"></i><h3>Learn every match</h3><p>We review VODs together and give each other direct, kind feedback.</p></div>
-    <div class="card glass reveal" data-from="0"><i class="ph p3"></i><h3>Good people</h3><p>No toxicity. We show up on time and look out for each other.</p></div>
+    <div class="card glass reveal" data-from="0"><i class="ph p1"></i><h3>Play to win</h3><p>Play with purpose, communicate clearly and work toward shared goals in every match.</p></div>
+    <div class="card glass reveal" data-from="0"><i class="ph p2"></i><h3>Learn every match</h3><p>We learn from wins and losses, share useful feedback and keep getting better together.</p></div>
+    <div class="card glass reveal" data-from="0"><i class="ph p3"></i><h3>Good people</h3><p>Respect comes first. Encourage teammates, stay composed and make the game better for everyone.</p></div>
   </div>
   <div class="sched glass reveal" data-from="0">
-    <div><b>Tue</b><em>8:00 PM</em><span>Scrims</span></div>
-    <div><b>Thu</b><em>8:00 PM</em><span>Ranked squad</span></div>
-    <div><b>Sat</b><em>7:00 PM</em><span>Match night</span></div>
+    <div><b>QUEUE</b><em>Together</em><span>Squad sessions</span></div>
+    <div><b>PLAY</b><em>With purpose</em><span>Ranked + casual</span></div>
+    <div><b>IMPROVE</b><em>Every match</em><span>Learn as a team</span></div>
   </div>
 </div></section>
 
@@ -325,10 +331,7 @@ h2{text-wrap:balance}
   <div class="panel glass reveal" data-from="-1">
     <h2 class="split">Recent matches</h2>
     <ul class="results">
-      <li><span class="d">Nov 28</span><span class="o">vs Nova Squad</span><span class="sc">13–9</span><span class="chip w">W</span></li>
-      <li><span class="d">Nov 25</span><span class="o">vs Redline</span><span class="sc">8–13</span><span class="chip">L</span></li>
-      <li><span class="d">Nov 21</span><span class="o">vs Apex Five</span><span class="sc">13–6</span><span class="chip w">W</span></li>
-      <li><span class="d">Nov 18</span><span class="o">vs Night Owls</span><span class="sc">13–11</span><span class="chip w">W</span></li>
+      <li class="empty-row">Match results will appear here when confirmed.</li>
     </ul>
   </div>
 </div></section>
@@ -344,10 +347,7 @@ h2{text-wrap:balance}
   <div class="panel glass right reveal" data-from="1">
     <h2 class="split">The roster</h2>
     <ul class="roster">
-      <li><span class="n">01</span><span class="av" aria-hidden="true">P1</span><span class="h">Player One</span><span class="r">Leader · Vanguard</span></li>
-      <li><span class="n">02</span><span class="av" aria-hidden="true">P2</span><span class="h">Player Two</span><span class="r">Co-leader · Duelist</span></li>
-      <li><span class="n">03</span><span class="av" aria-hidden="true">P3</span><span class="h">Player Three</span><span class="r">Strategist</span></li>
-      <li><span class="n">04</span><span class="av" aria-hidden="true">P4</span><span class="h">Player Four</span><span class="r">Duelist</span></li>
+      <li class="empty-row">Player names and roles will be added as the roster is confirmed.</li>
     </ul>
   </div>
 </div></section>
@@ -379,8 +379,8 @@ h2{text-wrap:balance}
 <section id="join" class="join"><div class="wrap">
   <div class="panel glass wide reveal" data-from="0">
     <h2 class="split">Join Eclipse</h2>
-    <p>Hop into our Discord, say hi and tell us your rank and main role. A leader will reply within a couple of days.</p>
-    <div class="actions"><a class="btn" data-discord href="#join">Join our Discord</a><a class="btn ghost" href="#rules">Read the rules</a></div>
+    <p>We’re preparing the community invite. Check back soon for the official Discord link and joining details.</p>
+    <div class="actions"><a class="btn" data-discord href="#join">Discord invite coming soon</a><a class="btn ghost" href="#rules">Read the rules</a></div>
   </div>
 </div></section>
 </main>
@@ -407,21 +407,27 @@ h2{text-wrap:balance}
 (function(){
   /* ===== EDIT YOUR CLAN DETAILS HERE ===== */
   var CLAN={
-    discord:'#join',                       // e.g. 'https://discord.gg/yourcode'
-    socials:{youtube:'#join',twitch:'#join',x:'#join'},
-    stats:[{n:12,l:'Members'},{n:3,l:'Match nights a week'},{n:68,s:'%',l:'Win rate'},{t:'2026',l:'Founded'}],
-    schedule:[{d:'Tue',t:'8:00 PM',l:'Scrims'},{d:'Thu',t:'8:00 PM',l:'Ranked squad'},{d:'Sat',t:'7:00 PM',l:'Match night'}],
-    results:[{d:'Nov 28',o:'vs Nova Squad',sc:'13–9',w:1},{d:'Nov 25',o:'vs Redline',sc:'8–13',w:0},{d:'Nov 21',o:'vs Apex Five',sc:'13–6',w:1},{d:'Nov 18',o:'vs Night Owls',sc:'13–11',w:1}],
-    roster:[{h:'Player One',r:'Leader · Vanguard'},{h:'Player Two',r:'Co-leader · Duelist'},{h:'Player Three',r:'Strategist'},{h:'Player Four',r:'Duelist'}],
-    story:[{y:'2026',t:'Eclipse is founded',d:'A few friends start queuing together.'},{y:'Spring',t:'First scrims',d:'We find our roles and our rhythm.'},{y:'Summer',t:'First tournament',d:'Our first bracket and our first trophy hunt.'},{y:'Now',t:'Growing the roster',d:'Recruiting players who play for the team.'}]
+    // Add real links and confirmed clan details here. Empty lists keep the site honest until details are ready.
+    discord:'',
+    socials:{youtube:'',twitch:'',x:''},
+    stats:[{t:'RIVALS',l:'The game'},{t:'OPEN',l:'Recruitment'},{t:'TEAM FIRST',l:'Our mindset'},{t:'GROWING',l:'The mission'}],
+    schedule:[{d:'QUEUE',t:'Together',l:'Squad sessions'},{d:'PLAY',t:'With purpose',l:'Ranked + casual'},{d:'IMPROVE',t:'Every match',l:'Learn as a team'}],
+    results:[],
+    roster:[],
+    story:[
+      {y:'01',t:'Play together',d:'Build trust through clear communication and teamwork.'},
+      {y:'02',t:'Keep improving',d:'Learn from each match and share useful feedback.'},
+      {y:'03',t:'Respect the team',d:'Bring a positive attitude, patience and consistency.'},
+      {y:'04',t:'Grow together',d:'Make space for new players who share the same mindset.'}
+    ]
   };
   /* ======================================== */
   var esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var fill=function(sel,html){var el=document.querySelector(sel);if(el)el.innerHTML=html;};
   fill('.stats',CLAN.stats.map(function(x){return '<div><b'+(x.n!=null?' data-n="'+x.n+'"'+(x.s?' data-s="'+esc(x.s)+'"':''):'')+'>'+esc(x.t!=null?x.t:x.n+(x.s||''))+'</b><span>'+esc(x.l)+'</span></div>'}).join(''));
   fill('.sched',CLAN.schedule.map(function(x){return '<div><b>'+esc(x.d)+'</b><em>'+esc(x.t)+'</em><span>'+esc(x.l)+'</span></div>'}).join(''));
-  fill('.results',CLAN.results.map(function(x){return '<li><span class="d">'+esc(x.d)+'</span><span class="o">'+esc(x.o)+'</span><span class="sc">'+esc(x.sc)+'</span><span class="chip'+(x.w?' w':'')+'">'+(x.w?'W':'L')+'</span></li>'}).join(''));
-  fill('.roster',CLAN.roster.map(function(x,i){return '<li><span class="n">0'+(i+1)+'</span><span class="av" aria-hidden="true">'+esc(x.h.replace(/[^A-Za-z0-9 ]/g,'').split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase())+'</span><span class="h">'+esc(x.h)+'</span><span class="r">'+esc(x.r)+'</span></li>'}).join(''));
+  fill('.results',CLAN.results.length?CLAN.results.map(function(x){return '<li><span class="d">'+esc(x.d)+'</span><span class="o">'+esc(x.o)+'</span><span class="sc">'+esc(x.sc)+'</span><span class="chip'+(x.w?' w':'')+'">'+(x.w?'W':'L')+'</span></li>'}).join(''):'<li class="empty-row">Match results will appear here when confirmed.</li>');
+  fill('.roster',CLAN.roster.length?CLAN.roster.map(function(x,i){return '<li><span class="n">0'+(i+1)+'</span><span class="av" aria-hidden="true">'+esc(x.h.replace(/[^A-Za-z0-9 ]/g,'').split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase())+'</span><span class="h">'+esc(x.h)+'</span><span class="r">'+esc(x.r)+'</span></li>'}).join(''):'<li class="empty-row">Player names will be added as the roster is confirmed.</li>');
   fill('#storyList',CLAN.story.map(function(x){return '<li><b>'+esc(x.y)+'</b><h3>'+esc(x.t)+'</h3><p>'+esc(x.d)+'</p></li>'}).join(''));
   var de=document.documentElement;
   if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -505,8 +511,9 @@ h2{text-wrap:balance}
   addEventListener('scroll',function(){tt2.classList.toggle('on',scrollY>innerHeight*1.2)},{passive:true});
 
   /* ---------- apply form, Discord link, toast ---------- */
-  [].slice.call(document.querySelectorAll('[data-soc]')).forEach(function(a){var u=CLAN.socials[a.dataset.soc];if(u){a.href=u;if(u.indexOf('http')===0){a.target='_blank';a.rel='noopener';}}});
-  [].slice.call(document.querySelectorAll('[data-discord]')).forEach(function(a){a.setAttribute('href',CLAN.discord);if(CLAN.discord.indexOf('http')===0){a.target='_blank';a.rel='noopener';}});
+  [].slice.call(document.querySelectorAll('[data-soc]')).forEach(function(a){var u=CLAN.socials[a.dataset.soc];if(u){a.href=u;if(u.indexOf('http')===0){a.target='_blank';a.rel='noopener';}}else{a.hidden=true;}});
+  [].slice.call(document.querySelectorAll('footer nav[aria-label="Social"]')).forEach(function(n){if(!n.querySelector('a:not([hidden])'))n.hidden=true;});
+  [].slice.call(document.querySelectorAll('[data-discord]')).forEach(function(a){if(CLAN.discord){a.href=CLAN.discord;if(CLAN.discord.indexOf('http')===0){a.target='_blank';a.rel='noopener';}}else{a.href='#join';a.setAttribute('aria-disabled','true');a.addEventListener('click',function(e){e.preventDefault();say('The official Discord invite has not been added yet.');});}});
   var toast=document.getElementById('toast'),tt=0,say=function(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on')},3200);};
   var form=document.getElementById('apply'),out=document.getElementById('out');
   if(form)form.addEventListener('submit',function(e){e.preventDefault();var f=new FormData(form),g=function(k){return String(f.get(k)||'-').trim()||'-';};
@@ -904,4 +911,3 @@ h2{text-wrap:balance}
 </body>
 </html>
 
-</body></html>
