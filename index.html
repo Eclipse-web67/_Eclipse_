@@ -1268,6 +1268,10 @@ h2{text-wrap:balance}
   };
   var openFormModal=function(formId){
     if(!currentProfile||currentProfile.role!=='owner'||currentProfile.status!=='approved'){openAccount();say('Log in with the Owner account to manage clan records.');return;}
+    if(formId==='playerForm'){
+      currentPlayerEditId=null;$('playerForm').reset();$('playerPicture').required=true;
+      $('playerModalTitle').textContent='Add player';$('playerForm').querySelector('button[type="submit"]').textContent='Add player';
+    }
     var modal=formId==='playerForm'?playerModal:matchModal;modal.hidden=false;document.body.style.overflow='hidden';
     var first=$(formId).querySelector('input');if(first)first.focus({preventScroll:true});
   };
@@ -1387,7 +1391,7 @@ h2{text-wrap:balance}
     }catch(error){say(error.message);}
   });
   $('accountLogout').addEventListener('click',async function(){
-    await db.auth.signOut();session=null;currentProfile=null;$('publicAddMatch').hidden=true;$('accountLogged').hidden=true;$('accountAuth').hidden=false;showAccountView('login');say('You have logged out.');
+    await db.auth.signOut();session=null;currentProfile=null;myPlayerId=null;currentPlayerEditId=null;$('playerPicture').required=true;$('publicAddMatch').hidden=true;$('accountLogged').hidden=true;$('accountAuth').hidden=false;showAccountView('login');say('You have logged out.');await refreshPublic();
   });
   $('accountRefresh').addEventListener('click',refreshAccounts);
   $('openClanAdmin').addEventListener('click',function(){accountModal.hidden=true;openAdmin();});
