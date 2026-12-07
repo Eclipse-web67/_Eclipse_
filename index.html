@@ -519,6 +519,77 @@ img{max-width:100%}
   html{scroll-behavior:auto}
   .card,.roster li,.results li,.btn{transition:none}
 }
+
+
+/* ---------- member + owner popup refresh ---------- */
+#account .admin-dialog,#admin .admin-dialog{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+#account .admin-card,#admin .admin-card{padding:clamp(1.4rem,4vw,2.5rem);background:linear-gradient(155deg,rgba(24,24,29,.98),rgba(5,5,7,.985) 72%);border-color:rgba(255,255,255,.22)}
+#account .admin-card> .eyebrow,#admin .admin-card> .eyebrow{width:max-content;max-width:100%;padding:.38rem .75rem;border:1px solid rgba(255,255,255,.17);border-radius:999px;background:rgba(255,255,255,.055);font-size:.7rem;letter-spacing:.18em}
+#account .admin-card>p,#admin .admin-card>p{max-width:54ch;color:#b9b9c2}
+#accountTitle,#adminTitle{letter-spacing:-.035em}
+#accountAuth,#accountLogged{margin-top:1.35rem}
+#account .account-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;padding:.45rem;margin:0 0 1.25rem!important;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.035)}
+#account .account-tabs button{min-width:0;margin:0;border-radius:11px}
+#account .admin-grid{gap:.9rem}
+#account .admin-grid label{gap:.5rem}
+#account .admin-grid .admin-actions{margin-top:.25rem}
+#account .admin-grid .admin-actions button,#profileSettingsForm>button{width:100%;min-height:48px}
+#account .account-profile{padding:1rem 1.1rem;margin:0 0 1rem;border:1px solid rgba(255,255,255,.15);border-radius:18px;background:linear-gradient(110deg,rgba(255,255,255,.09),rgba(255,255,255,.025))}
+#account .account-profile .account-avatar{width:58px;height:58px;flex-basis:58px}
+#account .account-profile strong{font:800 1.2rem var(--display);overflow-wrap:anywhere}
+#profileSettingsForm{grid-template-columns:1fr;align-items:stretch;gap:.8rem;margin:0 0 1rem;padding:1rem;border-radius:18px;background:rgba(255,255,255,.035)}
+#profileSettingsForm .profile-fields{gap:.8rem}
+#profileSettingsForm label{font-weight:600}
+#profileSettingsForm input[type="text"],#profileSettingsForm textarea{padding:.8rem .9rem;border-radius:12px;border-color:rgba(255,255,255,.16);background:rgba(0,0,0,.24)}
+#profileSettingsForm input[type="file"]{font-size:.82rem}
+#profileSettingsForm input:focus,#profileSettingsForm textarea:focus{outline:none;border-color:rgba(255,255,255,.7);box-shadow:0 0 0 3px rgba(255,255,255,.07)}
+#profileSettingsForm .upload-hint{display:block;color:#92929a;line-height:1.5}
+#accountNotice{padding:.85rem 1rem;border-left:2px solid rgba(255,255,255,.55);border-radius:0 12px 12px 0;background:rgba(255,255,255,.045);font-size:.9rem;line-height:1.55}
+#ownerAccountTools{margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.13)}
+#ownerAccountTools>.admin-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:.6rem}
+#ownerAccountTools h3{display:flex;align-items:center;gap:.6rem;margin:1.4rem 0 .65rem;font-size:1.08rem}
+#ownerAccountTools h3::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff8}
+#accountList{display:grid;gap:.55rem;max-height:300px;overflow:auto;padding:.15rem .25rem .15rem 0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+#accountList .account-record{padding:.8rem .85rem;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(255,255,255,.035);transition:background .2s,border-color .2s}
+#accountList .account-record:hover{background:rgba(255,255,255,.065);border-color:rgba(255,255,255,.2)}
+#accountList .account-record-main{gap:.8rem}
+#accountList .account-record-main>span:last-child{overflow-wrap:anywhere}
+#accountList .account-record small{display:block;text-transform:capitalize;letter-spacing:.025em}
+#accountList .account-record-actions button{min-height:38px;padding:.45rem .8rem}
+#accountList .account-record-actions [data-delete-account]{border-color:rgba(255,255,255,.12);color:#c8c8c8}
+#account .admin-actions:last-child{margin-top:1.15rem}
+#admin #adminStatus{padding:.1rem 0}
+#adminTools>.admin-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;padding:1rem 0}
+#adminTools>.admin-actions button{min-width:0;min-height:46px;padding:.65rem .75rem}
+#adminTools>.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+#adminTools>.admin-grid>div{padding:1.1rem;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border-color:rgba(255,255,255,.14)}
+#adminTools h3{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem;font-size:1.08rem}
+#adminTools h3::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff8}
+#adminPlayers,#adminMatches{max-height:330px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+#adminTools .admin-record{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.8rem .15rem}
+#adminTools .admin-record>span{min-width:0;overflow-wrap:anywhere}
+#adminTools .admin-record small{display:block;line-height:1.4}
+#adminTools .admin-record button{min-height:36px;padding:.4rem .7rem}
+#accountStatus,#adminStatus{font-size:.88rem}
+@media(max-width:640px){
+ #account .admin-dialog,#admin .admin-dialog{width:100%;max-height:calc(100dvh - 1.2rem)}
+ #account .admin-card,#admin .admin-card{padding:1.2rem}
+ #account .account-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #account .account-tabs #ownerSetupToggle{grid-column:1/-1}
+ #ownerAccountTools>.admin-actions{grid-template-columns:1fr}
+ #adminTools>.admin-actions{grid-template-columns:1fr 1fr}
+ #adminTools>.admin-actions #adminLogout{grid-column:1/-1}
+ #adminTools>.admin-grid{grid-template-columns:1fr}
+ #adminPlayers,#adminMatches{max-height:250px}
+ #accountList{max-height:260px}
+}
+@media(max-width:390px){
+ #adminTools>.admin-actions{grid-template-columns:1fr}
+ #adminTools>.admin-actions #adminLogout{grid-column:auto}
+ #account .account-tabs{grid-template-columns:1fr 1fr}
+ #account .account-tabs button{font-size:.88rem;padding:.65rem .45rem}
+}
+
 </style>
 </head>
 <body id="top">
