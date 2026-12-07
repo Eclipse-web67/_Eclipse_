@@ -455,7 +455,7 @@ h2{text-wrap:balance}
 
 <section id="results"><div class="wrap">
   <div class="panel glass reveal" data-from="-1">
-    <div class="manage-heading"><h2 class="split">Match record</h2><button class="add-inline" type="button" data-open-form="matchForm" aria-label="Add match">+</button></div>
+    <div class="manage-heading"><h2 class="split">Match record</h2><button id="publicAddMatch" class="add-inline" type="button" data-open-form="matchForm" aria-label="Add match" hidden>+</button></div>
     <ul class="results">
       <li class="empty-row">Official match results will be posted here as the clan competes.</li>
     </ul>
@@ -625,7 +625,7 @@ h2{text-wrap:balance}
         <p>A Roblox RIVALS clan with one ambition: become WeChat’s #1.</p>
         <a class="btn" data-discord href="#join">Discord invite coming soon</a>
       </div>
-      <nav aria-label="Footer"><h4>The clan</h4><a href="#about">About</a><a href="#roster">Roster</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a href="#join">Join</a><a href="#admin">Admin</a></nav>
+      <nav aria-label="Footer"><h4>The clan</h4><a href="#about">About</a><a href="#roster">Roster</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a href="#join">Join</a><a href="#account" data-open-account>Member</a></nav>
       <nav aria-label="Social"><h4>Community</h4><a data-discord href="#join">Discord<i>↗</i></a><a data-soc="youtube" href="#join">YouTube<i>↗</i></a><a data-soc="twitch" href="#join">Twitch<i>↗</i></a><a data-soc="x" href="#join">X<i>↗</i></a></nav>
     </div>
     <p class="fine">© 2026 _Eclipse_. Not affiliated with the game’s publisher. <a href="#top">Back to top</a></p>
@@ -1247,7 +1247,7 @@ h2{text-wrap:balance}
     $('adminMatches').innerHTML=(m.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.opponent)+'<small>'+esc(dateText(x.played_at)+' · '+x.our_score+'–'+x.opponent_score)+'</small></span><button class="secondary" data-del-match="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No matches yet.</p>';
   };
   var renderAccount=async function(){
-    $('accountAuth').hidden=true;$('accountLogged').hidden=false;
+    $('accountAuth').hidden=true;$('accountLogged').hidden=false;$('publicAddMatch').hidden=currentProfile.role!=='owner'||currentProfile.status!=='approved';
     $('accountIdentity').textContent=currentProfile.username+' · '+(currentProfile.role==='owner'?'Owner':'Member');
     $('ownerAccountTools').hidden=currentProfile.role!=='owner';
     if(currentProfile.role==='owner'){
@@ -1299,7 +1299,7 @@ h2{text-wrap:balance}
     }catch(error){say(error.message);}
   });
   $('accountLogout').addEventListener('click',async function(){
-    await db.auth.signOut();session=null;currentProfile=null;$('accountLogged').hidden=true;$('accountAuth').hidden=false;showAccountView('login');say('You have logged out.');
+    await db.auth.signOut();session=null;currentProfile=null;$('publicAddMatch').hidden=true;$('accountLogged').hidden=true;$('accountAuth').hidden=false;showAccountView('login');say('You have logged out.');
   });
   $('accountRefresh').addEventListener('click',refreshAccounts);
   $('openClanAdmin').addEventListener('click',function(){accountModal.hidden=true;openAdmin();});
