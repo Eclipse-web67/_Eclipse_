@@ -473,6 +473,52 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* ---------- starfield + finishing polish ---------- */
+#gl{pointer-events:none}
+section{scroll-margin-top:5.5rem}
+.glass{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.nav{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 40px rgba(0,0,0,.28)}
+.card,.stats,.sched,.cta-band{transition:transform .28s ease,border-color .28s ease,background .28s ease}
+.card:hover{transform:translateY(-4px);background-color:rgba(255,255,255,.035)}
+.stats div:hover,.sched div:hover{background:rgba(255,255,255,.045)}
+.roster li,.results li{transition:background .22s ease,transform .22s ease}
+.roster li:hover,.results li:hover{transform:translateX(3px)}
+.btn{box-shadow:0 8px 26px rgba(255,255,255,.08)}
+.btn:active,button:active{transform:translateY(1px) scale(.985)}
+input,select,textarea,button{accent-color:#fff}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.empty-row{color:var(--muted);padding:1.1rem .6rem!important}
+.player-info summary,.player-stats summary{min-height:40px;display:inline-flex;align-items:center}
+img{max-width:100%}
+@media(max-width:700px){
+  .nav{max-width:calc(100vw - 1rem);overflow-x:auto;justify-content:flex-start;scrollbar-width:none;white-space:nowrap}
+  .nav::-webkit-scrollbar{display:none}
+  .hero{padding-top:7.5rem;padding-bottom:5rem}
+  .tag{font-size:1.02rem;max-width:28ch}
+  .panel,.card{border-radius:22px}
+  .stats div{padding:1.15rem}
+  .story{gap:1.2rem}
+  .foot,.fc{gap:1.25rem}
+  .results li{min-width:0}
+  .results .o{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  .nav a{font-size:.76rem;padding:.42rem .48rem}
+  .wrap{padding-left:1rem;padding-right:1rem}
+  .results li{grid-template-columns:auto minmax(0,1fr) auto 1.8rem;gap:.35rem;font-size:.9rem}
+  .cta{gap:.5rem}
+  .btn{padding:.8rem 1.2rem}
+}
+@media(hover:none){
+  .glass:hover::after{opacity:0}
+  .card:hover,.roster li:hover,.results li:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .card,.roster li,.results li,.btn{transition:none}
+}
 </style>
 </head>
 <body id="top">
@@ -994,10 +1040,10 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
     var mob0=LOW,stp=[],d1,sa,dv;
     // directions mostly fill a wide cone around the view axis (-z) so far more stars land on screen; a few everywhere
     var cone=function(){var c0=rnd()<.86?.26+.74*rnd():2*rnd()-1,s0=Math.sqrt(1-c0*c0),ph=rnd()*6.2832;return [s0*Math.cos(ph),s0*Math.sin(ph),-c0];};
-    for(i=0;i<(mob0?24000:60000);i++){dv=cone();d1=9+rnd()*32;sa=Math.pow(rnd(),2.2);
-      stp.push(dv[0]*d1,dv[1]*d1,dv[2]*d1,1+1.3*sa,.22+.6*Math.pow(rnd(),1.4)+.18*sa);}
+    for(i=0;i<(mob0?36000:90000);i++){dv=cone();d1=9+rnd()*32;sa=Math.pow(rnd(),2.2);
+      stp.push(dv[0]*d1,dv[1]*d1,dv[2]*d1,1+1.3*sa,.3+.72*Math.pow(rnd(),1.4)+.22*sa);}
     // bright stars that glow and get diffraction spikes
-    for(i=0;i<(mob0?140:320);i++){dv=cone();d1=14+rnd()*26;
+    for(i=0;i<(mob0?220:480);i++){dv=cone();d1=14+rnd()*26;
       stp.push(dv[0]*d1,dv[1]*d1,dv[2]*d1,3.2+2.4*rnd(),.85+.15*rnd());}
     // ---- Milky Way: its own layer. Clumpy band, dark dust lane, glowing galactic core, bright stars and a soft haze ----
     var mwp=[],MWL=1.2,MWC=.12,mga=function(){return(rnd()+rnd()+rnd()+rnd()-2)*.866;},
