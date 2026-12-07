@@ -454,7 +454,7 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 #profileSettingsForm input[type="file"],.admin-dialog input[type="file"]{max-width:100%}
 .toast{width:max-content;text-align:center}
 @media(max-width:640px){
-  .nav{left:.65rem;right:.65rem;transform:none;width:auto;max-width:none;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;white-space:nowrap;border-radius:18px}
+  .nav{left:.65rem;right:.65rem;transform:none!important;animation:none;width:auto;max-width:none;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;white-space:nowrap;border-radius:18px}
   .nav::-webkit-scrollbar{display:none}
   .nav a{flex:0 0 auto}
   .account-link{top:calc(env(safe-area-inset-top,0px) + 66px);right:.8rem}
@@ -793,7 +793,7 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
   }catch(e){}}
 
   /* ---------- eyebrow labels, hero letters, cursor ring, magnetic buttons ---------- */
-  [['about','About'],['play','Values'],['results','Results'],['story','Story'],['roster','Roster'],['rules','Rules'],['faq','FAQ'],['join','Join']].forEach(function(x,n){
+  [['about','About'],['play','Values'],['results','Results'],['story','Story'],['roster','Members'],['rules','Rules'],['faq','FAQ'],['join','Join']].forEach(function(x,n){
     var h=document.querySelector('#'+x[0]+' h2');if(h)h.insertAdjacentHTML('beforebegin','<span class="eyebrow"><b>0'+(n+1)+'</b>'+x[1]+'</span>');});
   var h1=document.querySelector('h1');
   if(h1&&!reduce){h1.setAttribute('aria-label',h1.textContent);h1.innerHTML=h1.textContent.split('').map(function(c,i){return '<span class="l" aria-hidden="true" style="--i:'+i+'">'+c+'</span>'}).join('');}
@@ -1334,7 +1334,17 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
     if(e.target.closest('[data-edit-my-player]')){openMemberPlayerForm();return;}
     if(e.target.closest('[data-close-admin]'))closeAll();
   });
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(!accountModal.hidden||!adminModal.hidden||!playerModal.hidden||!matchModal.hidden))closeAll();});
+  document.addEventListener('keydown',function(e){
+    var activeModal=!playerModal.hidden?playerModal:!matchModal.hidden?matchModal:!adminModal.hidden?adminModal:!accountModal.hidden?accountModal:null;
+    if(e.key==='Escape'&&activeModal){closeAll();return;}
+    if(e.key==='Tab'&&activeModal){
+      var focusable=activeModal.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
+      if(!focusable.length){e.preventDefault();return;}
+      var first=focusable[0],last=focusable[focusable.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    }
+  });
 
   var renderPlayers=function(rows){
     var ul=document.querySelector('.roster');
