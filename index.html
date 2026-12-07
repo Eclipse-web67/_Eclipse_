@@ -385,7 +385,7 @@ h2{text-wrap:balance}
   <div class="panel glass wide reveal" data-from="0">
     <h2 class="split">Fight for the Eclipse</h2>
     <p>Want to compete, improve and be part of a squad with a #1 ambition? _Eclipse_ is building toward the top of China’s RIVALS scene. Official application details are coming soon.</p>
-    <div class="actions"><a class="btn" data-discord href="#join">Discord invite coming soon</a><a class="btn ghost" href="#rules">How to try out</a></div>
+    <div class="actions"><div class="actions"><a class="btn" data-discord href="#join">Discord invite coming soon</a><a class="btn ghost" data-wechat href="#join">Join WeChat</a></div><a class="btn ghost" data-wechat href="#join">Join WeChat</a><a class="btn ghost" href="#rules">How to try out</a></div>
   </div>
 </div></section>
 </main>
@@ -414,6 +414,7 @@ h2{text-wrap:balance}
   var CLAN={
     // Add real links and confirmed clan details here. Empty lists keep the site honest until details are ready.
     discord:'',
+    wechat:'',
     socials:{youtube:'',twitch:'',x:''},
     stats:[{t:'RIVALS',l:'The game'},{t:'OPEN',l:'Recruitment'},{t:'TEAM FIRST',l:'Our mindset'},{t:'GROWING',l:'The mission'}],
     schedule:[{d:'QUEUE',t:'Together',l:'Squad sessions'},{d:'PLAY',t:'With purpose',l:'Ranked + casual'},{d:'IMPROVE',t:'Every match',l:'Learn as a team'}],
@@ -524,6 +525,7 @@ h2{text-wrap:balance}
   [].slice.call(document.querySelectorAll('[data-soc]')).forEach(function(a){var u=CLAN.socials[a.dataset.soc];if(u){a.href=u;if(u.indexOf('http')===0){a.target='_blank';a.rel='noopener';}}else{a.hidden=true;}});
   [].slice.call(document.querySelectorAll('footer nav[aria-label="Social"]')).forEach(function(n){if(!n.querySelector('a:not([hidden])'))n.hidden=true;});
   [].slice.call(document.querySelectorAll('[data-discord]')).forEach(function(a){if(CLAN.discord){a.href=CLAN.discord;if(CLAN.discord.indexOf('http')===0){a.target='_blank';a.rel='noopener';}}else{a.href='#join';a.setAttribute('aria-disabled','true');a.addEventListener('click',function(e){e.preventDefault();say('The official Discord invite has not been added yet.');});}});
+  [].slice.call(document.querySelectorAll('[data-wechat]')).forEach(function(a){if(CLAN.wechat){a.href=CLAN.wechat;if(CLAN.wechat.indexOf('http')===0){a.target='_blank';a.rel='noopener';}}else{a.href='#join';a.setAttribute('aria-disabled','true');a.addEventListener('click',function(e){e.preventDefault();say('The official WeChat invite has not been added yet.');});}});
   var toast=document.getElementById('toast'),tt=0,say=function(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on')},3200);};
   var form=document.getElementById('apply'),out=document.getElementById('out');
   if(form)form.addEventListener('submit',function(e){e.preventDefault();var f=new FormData(form),g=function(k){return String(f.get(k)||'-').trim()||'-';};
