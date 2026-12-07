@@ -1405,7 +1405,7 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
       $('accountList').innerHTML=(result.accounts||[]).map(function(item){
         var controls=item.role==='owner'?'':(item.status==='pending'
           ?'<button type="button" data-review-user="'+item.user_id+'" data-review-status="approved">Approve</button><button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="rejected">Reject</button>'
-          :'<button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="'+(item.status==='approved'?'rejected':'approved')+'">'+(item.status==='approved'?'Revoke':'Approve')+'</button>');
+          :'<button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="'+(item.status==='approved'?'rejected':'approved')+'">'+(item.status==='approved'?'Revoke':'Approve')+'</button>')+'<button type="button" class="secondary" data-delete-account="'+item.user_id+'">Remove</button>';
         var initials=item.username.slice(0,2).toUpperCase();
         var avatar=item.avatar_url?'<img src="'+esc(item.avatar_url)+'" alt="" loading="lazy" decoding="async">':esc(initials);
         return '<div class="admin-record account-record"><span class="account-record-main"><span class="account-avatar">'+avatar+'</span><span>'+esc(item.username)+'<small>'+esc(item.role+' · '+item.status)+'</small></span></span><span class="account-record-actions">'+controls+'</span></div>';
@@ -1449,6 +1449,16 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
   $('openClanAdmin').addEventListener('click',function(){accountModal.hidden=true;openAdmin();});
   $('adminLogout').addEventListener('click',function(){adminModal.hidden=true;document.body.style.overflow='';});
   document.addEventListener('click',async function(e){
+    var remove=e.target.closest('[data-delete-account]');
+    if(remove){
+      var record=remove.closest('.account-record');
+      var label=record?record.querySelector('small')?.textContent.split(' · ')[0]:'this member';
+      if(!confirm('Permanently remove '+label+'? This deletes their member account and linked Members profile. This cannot be undone.'))return;
+      remove.disabled=true;
+      try{await callAccounts('delete_account',{user_id:remove.dataset.deleteAccount});say('Member account and linked profile removed.');await refreshAccounts();await refreshPublic();}
+      catch(error){say(error.message);remove.disabled=false;}
+      return;
+    }
     var review=e.target.closest('[data-review-user]');
     if(review){
       review.disabled=true;
