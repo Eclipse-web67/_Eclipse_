@@ -431,7 +431,12 @@ h2{text-wrap:balance}
   fill('#storyList',CLAN.story.map(function(x){return '<li><b>'+esc(x.y)+'</b><h3>'+esc(x.t)+'</h3><p>'+esc(x.d)+'</p></li>'}).join(''));
   var de=document.documentElement;
   if('scrollRestoration' in history)history.scrollRestoration='manual';
-  if(!location.hash){scrollTo(0,0);addEventListener('load',function(){scrollTo(0,0)});}
+  // Every fresh visit and browser restore begins at the top, even if a section hash was saved.
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+  var startAtTop=function(){window.scrollTo(0,0);};
+  startAtTop();
+  addEventListener('load',startAtTop,{once:true});
+  addEventListener('pageshow',startAtTop);
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!reduce)de.classList.add('js');
   var glasses=[].slice.call(document.querySelectorAll('.glass'));
