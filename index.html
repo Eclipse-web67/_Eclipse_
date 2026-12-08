@@ -1564,7 +1564,7 @@ img{max-width:100%}
       $('accountList').innerHTML=(result.accounts||[]).map(function(item){
         var controls=item.role==='owner'?'':(item.status==='pending'
           ?'<button type="button" data-review-user="'+item.user_id+'" data-review-status="approved">Approve</button><button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="rejected">Reject</button>'
-          :'<button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="'+(item.status==='approved'?'rejected':'approved')+'">'+(item.status==='approved'?'Revoke':'Approve')+'</button>')+'<button type="button" class="secondary" data-delete-account="'+item.user_id+'">Remove</button>';
+          :'<button type="button" class="secondary" data-review-user="'+item.user_id+'" data-review-status="'+(item.status==='approved'?'rejected':'approved')+'">'+(item.status==='approved'?'Revoke':'Approve')+'</button>')+(item.status==='approved'?'<button type="button" class="secondary" data-reset-password="'+item.user_id+'" data-reset-username="'+esc(item.username)+'">Reset password</button>':'')+'<button type="button" class="secondary" data-delete-account="'+item.user_id+'">Remove</button>';
         var initials=item.username.slice(0,2).toUpperCase();
         var avatar=item.avatar_url?'<img src="'+esc(item.avatar_url)+'" alt="" loading="lazy" decoding="async">':esc(initials);
         return '<div class="admin-record account-record"><span class="account-record-main"><span class="account-avatar">'+avatar+'</span><span>'+esc(item.username)+'<small>'+esc(item.role+' · '+item.status)+'</small></span></span><span class="account-record-actions">'+controls+'</span></div>';
@@ -1608,6 +1608,20 @@ img{max-width:100%}
   $('openClanAdmin').addEventListener('click',function(){accountModal.hidden=true;openAdmin();});
   $('adminLogout').addEventListener('click',function(){adminModal.hidden=true;document.body.style.overflow='';});
   document.addEventListener('click',async function(e){
+    var reset=e.target.closest('[data-reset-password]');
+    if(reset){
+      var username=reset.dataset.resetUsername||'this member';
+      var nextPassword=prompt('Set a new password for '+username+'. Use at least 8 characters.');
+      if(nextPassword===null)return;
+      if(nextPassword.length<8||nextPassword.length>72){say('Password must be 8–72 characters.');return;}
+      var confirmPassword=prompt('Confirm the new password for '+username+'.');
+      if(confirmPassword===null)return;
+      if(confirmPassword!==nextPassword){say('The passwords did not match. Nothing was changed.');return;}
+      reset.disabled=true;
+      try{await callAccounts('set_password',{user_id:reset.dataset.resetPassword,password:nextPassword});say('Password reset for '+username+'. Share the new password privately.');}
+      catch(error){say(error.message);reset.disabled=false;}
+      return;
+    }
     var remove=e.target.closest('[data-delete-account]');
     if(remove){
       var record=remove.closest('.account-record');
