@@ -1702,6 +1702,12 @@ img{max-width:100%}
   $('profileSettingsForm').addEventListener('submit',async function(e){
     e.preventDefault();
     var file=$('accountAvatarFile').files[0];
+    var submit=e.target.querySelector('button[type="submit"]');
+    if(file&&!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){
+      say('Please choose a JPG, PNG, WEBP or GIF profile picture.');
+      return;
+    }
+    submit.disabled=true;
     try{
       say('Saving profile…');
       var image=file?await encodeImage(file):null;
@@ -1710,9 +1716,11 @@ img{max-width:100%}
       var result=await callAccounts('update_profile',payload);
       currentProfile=result.profile;
       $('accountAvatarFile').value='';
-      say('Profile updated.');
+      say('Profile updated. Your new picture is now saved.');
       await renderAccount();
+      await refreshPublic();
     }catch(error){say(error.message);}
+    finally{submit.disabled=false;}
   });
   $('changePasswordForm').addEventListener('submit',async function(e){
     e.preventDefault();
