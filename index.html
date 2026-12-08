@@ -92,7 +92,7 @@ dl div{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;borde
 dt{color:var(--muted)}
 dd{margin:0;font-weight:700}
 .roster{list-style:none;margin:1.4rem 0 0;padding:0}
-.roster li{display:grid;grid-template-columns:2rem 1fr auto;align-items:baseline;gap:.8rem;padding:.95rem .6rem;margin:0 -.6rem;border-top:1px solid rgba(255,255,255,.14);border-radius:12px;transition:background .25s}
+.roster li{display:grid;grid-template-columns:2rem 1fr auto;align-items:center;gap:.8rem;padding:.7rem .6rem;margin:0 -.6rem;border-top:1px solid rgba(255,255,255,.14);border-radius:12px;transition:background .25s}
 .roster li:hover{background:rgba(255,255,255,.1)}
 .roster .n{color:var(--muted);font-variant-numeric:tabular-nums}
 .roster .h{font:800 1.2rem var(--display)}
@@ -229,9 +229,9 @@ footer .fine a{margin-left:.6rem}
 @media(max-width:700px){.results li{grid-template-columns:auto 1fr auto 2rem}.cta-band{flex-direction:column;align-items:flex-start}}
 
 .fc{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:2.4rem;padding:2.4rem;text-align:left}
-.fb{display:grid;justify-items:start;gap:.2rem}
+.fb{display:grid;justify-items:start;align-content:start;gap:.65rem}
 .fb strong{font:800 1.8rem var(--display);color:#fff}
-.fb p{margin:.2rem 0 1.2rem;color:var(--muted);max-width:32ch}
+.fb p{margin:0 0 .2rem;color:var(--muted);max-width:32ch}
 .fb .btn{padding:.75rem 1.4rem}
 .mark{width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle,#000 58%,rgba(255,255,255,.85) 62%,transparent 78%);box-shadow:none;margin-bottom:.7rem}
 .fc nav{display:grid;align-content:start;gap:0}
@@ -414,7 +414,7 @@ h2{text-wrap:balance}
 /* player rank and level dropdown */
 .player-edit{grid-column:1/-1;justify-self:start;margin-top:.45rem;padding:.4rem .7rem;border:1px solid rgba(255,255,255,.24);border-radius:9px;background:rgba(255,255,255,.075);color:inherit;font:inherit;font-size:.76rem;font-weight:650;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}.player-edit:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45)}.player-edit:active{transform:scale(.97)}.player-edit:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:3px}
 .player-info{grid-column:4;grid-row:1;justify-self:end;align-self:center;width:auto;margin:0}
-.player-info summary{list-style:none;display:flex;align-items:center;justify-content:center;width:2.25rem;height:2.1rem;box-sizing:border-box;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(255,255,255,.055);color:inherit;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.player-info summary{list-style:none;display:flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;min-width:2.5rem;box-sizing:border-box;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(255,255,255,.055);color:inherit;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
 .player-info summary::-webkit-details-marker{display:none}
 .player-info summary::after{content:"⌄";font-size:.9rem;line-height:1;transition:transform .2s}
 .player-info[open] summary{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.42)}
@@ -433,7 +433,7 @@ h2{text-wrap:balance}
 .player-stats[open] summary{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.5)}
 .player-stats[open] summary::after{transform:rotate(180deg)}
 .player-stats img{display:block;position:static;width:100%;max-width:100%;max-height:520px;box-sizing:border-box;object-fit:contain;margin-top:.65rem;padding:.5rem;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:#101014}
-@media(max-width:700px){.roster li.roster-player{grid-template-columns:2.4rem minmax(0,1fr) auto;gap:.55rem}.roster-player .n{display:none}.player-info{grid-column:3;grid-row:1;justify-self:end;align-self:center;margin:0}.player-info summary{width:2.1rem;height:2rem}.player-stats{grid-column:1/-1;margin-top:.5rem}.player-stats summary{padding:.5rem .7rem}}
+@media(max-width:700px){.roster li.roster-player{grid-template-columns:2.4rem minmax(0,1fr) auto;gap:.55rem}.roster-player .n{display:none}.player-info{grid-column:3;grid-row:1;justify-self:end;align-self:center;margin:0}.player-info summary{width:2.5rem;height:2.5rem}.player-stats{grid-column:1/-1;margin-top:.5rem}.player-stats summary{padding:.5rem .7rem}}
 
 
 /* ---------- final usability and responsive polish ---------- */
