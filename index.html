@@ -782,6 +782,7 @@ img{max-width:100%}
       </div>
       <div id="accountLogged" hidden>
         <div id="accountIdentity" class="admin-record"></div>
+        <h3>Account settings</h3>
         <form id="profileSettingsForm" class="profile-settings">
           <div class="profile-fields">
             <label>Username<input id="accountProfileUsername" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required></label>
@@ -790,6 +791,16 @@ img{max-width:100%}
           </div>
           <button type="submit">Save profile</button>
           <small class="upload-hint">Your picture, username and bio appear in the public Members list. JPG, PNG, WEBP or GIF · Max 2 MB</small>
+        </form>
+        <form id="changePasswordForm" class="profile-settings" autocomplete="off">
+          <h3>Change password</h3>
+          <div class="profile-fields">
+            <label>Current password<input id="accountCurrentPassword" type="password" autocomplete="current-password" required></label>
+            <label>New password<input id="accountNewPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+            <label>Confirm new password<input id="accountConfirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+          </div>
+          <button type="submit">Update password</button>
+          <small class="upload-hint">Use 8–72 characters. Your current password is required to confirm the change.</small>
         </form>
         <p id="accountNotice"></p>
         <div id="ownerAccountTools" hidden>
@@ -1660,6 +1671,24 @@ img{max-width:100%}
       say('Profile updated.');
       await renderAccount();
     }catch(error){say(error.message);}
+  });
+  $('changePasswordForm').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var currentPassword=$('accountCurrentPassword').value;
+    var newPassword=$('accountNewPassword').value;
+    var confirmPassword=$('accountConfirmPassword').value;
+    if(newPassword.length<8||newPassword.length>72){say('New password must be 8–72 characters.');return;}
+    if(newPassword!==confirmPassword){say('The new passwords do not match.');return;}
+    if(currentPassword===newPassword){say('Choose a new password different from your current one.');return;}
+    var submit=e.target.querySelector('button[type="submit"]');
+    submit.disabled=true;
+    try{
+      say('Updating password…');
+      await callAccounts('change_password',{current_password:currentPassword,new_password:newPassword});
+      e.target.reset();
+      say('Your password has been updated.');
+    }catch(error){say(error.message);}
+    finally{submit.disabled=false;}
   });
   $('playerForm').addEventListener('submit',async function(e){
     e.preventDefault();var statsFile=$('playerStatsImage').files[0];
