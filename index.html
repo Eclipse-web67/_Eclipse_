@@ -401,6 +401,9 @@ h2{text-wrap:balance}
 .profile-settings label{display:grid;gap:.4rem;font-size:.88rem;color:#ddd}
 .profile-settings input{width:100%;min-width:0;color:#fff;font:inherit;font-size:.85rem}
 .profile-settings button{white-space:nowrap}
+.password-field{display:flex;align-items:stretch;gap:.45rem;min-width:0}
+.password-field input{flex:1;min-width:0;padding:.7rem .8rem;border:1px solid rgba(255,255,255,.18);border-radius:11px;background:rgba(255,255,255,.06)}
+.password-field .password-toggle{padding:.55rem .8rem;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font:500 .85rem var(--body);cursor:pointer}
 @media(max-width:640px){.profile-settings{grid-template-columns:1fr}.profile-settings button{width:100%}}
 /* account and approval panel */
 .account-tabs{display:flex;flex-wrap:wrap;margin:0 0 1.2rem!important}
@@ -795,9 +798,9 @@ img{max-width:100%}
         <form id="changePasswordForm" class="profile-settings" autocomplete="off">
           <h3>Change password</h3>
           <div class="profile-fields">
-            <label>Current password<input id="accountCurrentPassword" type="password" autocomplete="current-password" required></label>
-            <label>New password<input id="accountNewPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
-            <label>Confirm new password<input id="accountConfirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+            <label>Current password<span class="password-field"><input id="accountCurrentPassword" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="accountCurrentPassword" aria-pressed="false">Show</button></span></label>
+            <label>New password<span class="password-field"><input id="accountNewPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="accountNewPassword" aria-pressed="false">Show</button></span></label>
+            <label>Confirm new password<span class="password-field"><input id="accountConfirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="accountConfirmPassword" aria-pressed="false">Show</button></span></label>
           </div>
           <button type="submit">Update password</button>
           <small class="upload-hint">Use 8–72 characters. Your current password is required to confirm the change.</small>
@@ -1482,6 +1485,12 @@ img{max-width:100%}
     if(formId)openFormModal(formId);
   };
   document.addEventListener('click',function(e){
+    var passwordToggle=e.target.closest('[data-toggle-password]');
+    if(passwordToggle){
+      var passwordInput=$(passwordToggle.dataset.togglePassword);
+      if(passwordInput){var reveal=passwordInput.type==='password';passwordInput.type=reveal?'text':'password';passwordToggle.textContent=reveal?'Hide':'Show';passwordToggle.setAttribute('aria-pressed',String(reveal));}
+      return;
+    }
     if(e.target.closest('[data-open-account]')){e.preventDefault();openAccount();return;}
     if(e.target.closest('[data-open-wechat-qr]')){wechatQrModal.hidden=false;document.body.style.overflow='hidden';return;}
     var accountView=e.target.closest('[data-account-view]');if(accountView){showAccountView(accountView.dataset.accountView);return;}
