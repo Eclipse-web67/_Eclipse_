@@ -1412,6 +1412,7 @@ img{max-width:100%}
   var db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   var $=function(id){return document.getElementById(id);};
   var session=null,currentProfile=null,myPlayerId=null,currentPlayerEditId=null;
+  var approvalCheckTimer=null,approvalCheckBusy=false;
   var accountModal=$('account'),adminModal=$('admin'),playerModal=$('playerFormModal'),matchModal=$('matchFormModal'),wechatQrModal=$('wechatQrModal');
   var accountStatus=$('accountStatus'),adminStatus=$('adminStatus');
   var say=function(message){accountStatus.textContent=message;adminStatus.textContent=message;};
@@ -1565,7 +1566,9 @@ img{max-width:100%}
       $('accountNotice').textContent='You have full Owner access. Review new member registrations below.';
       await refreshAccounts();
     }else{
-      $('accountNotice').textContent=currentProfile.status==='pending'?'Your account is waiting for Owner approval. You can sign in again later to check its status.':'Your member account is approved. You can create one member profile and edit it any time.';
+      $('accountNotice').textContent=currentProfile.status==='pending'?'Your account is waiting for Owner approval. This page will update automatically when the Owner approves it.':currentProfile.status==='rejected'?'Your account was not approved. Please contact the _Eclipse_ Owner.':'Your member account is approved. You can create one member profile and edit it any time.';
+      if(currentProfile.status==='pending')startApprovalCheck();
+      else stopApprovalCheck();
       if(currentProfile.status==='approved')await refreshPublic();
     }
   };
@@ -1581,6 +1584,36 @@ img{max-width:100%}
         return '<div class="admin-record account-record"><span class="account-record-main"><span class="account-avatar">'+avatar+'</span><span>'+esc(item.username)+'<small>'+esc(item.role+' · '+item.status)+'</small></span></span><span class="account-record-actions">'+controls+'</span></div>';
       }).join('')||'<p>No member accounts yet.</p>';
     }catch(error){say(error.message);}
+  };
+  var stopApprovalCheck=function(){
+    if(approvalCheckTimer){clearInterval(approvalCheckTimer);approvalCheckTimer=null;}
+    approvalCheckBusy=false;
+  };
+  var checkApprovalStatus=async function(){
+    if(approvalCheckBusy||!session||!currentProfile||currentProfile.role!=='member'||currentProfile.status!=='pending'){
+      if(!currentProfile||currentProfile.status!=='pending')stopApprovalCheck();
+      return;
+    }
+    approvalCheckBusy=true;
+    try{
+      var latest=await callAccounts('me');
+      if(latest.profile&&latest.profile.status!==currentProfile.status){
+        currentProfile=latest.profile;
+        await renderAccount();
+        if(currentProfile.status==='approved'){
+          say('Your _Eclipse_ account is approved! Your Member access is now active.');
+          await refreshPublic();
+        }else if(currentProfile.status==='rejected'){
+          say('Your _Eclipse_ account was not approved. Please contact the Owner.');
+        }
+      }
+    }catch(_){}
+    finally{approvalCheckBusy=false;}
+  };
+  var startApprovalCheck=function(){
+    if(approvalCheckTimer)return;
+    approvalCheckTimer=setInterval(checkApprovalStatus,10000);
+    checkApprovalStatus();
   };
   var restoreSession=async function(){
     var got=await db.auth.getSession();session=got.data.session;
@@ -1613,7 +1646,7 @@ img{max-width:100%}
     }catch(error){say(error.message);}
   });
   $('accountLogout').addEventListener('click',async function(){
-    await db.auth.signOut();session=null;currentProfile=null;myPlayerId=null;currentPlayerEditId=null;$('publicAddMatch').hidden=true;$('accountLogged').hidden=true;$('accountAuth').hidden=false;$('topAccountAvatar').textContent='A';$('topAccountLabel').textContent='Account';showAccountView('login');say('You have logged out.');await refreshPublic();
+    stopApprovalCheck();await db.auth.signOut();session=null;currentProfile=null;myPlayerId=null;currentPlayerEditId=null;$('publicAddMatch').hidden=true;$('accountLogged').hidden=true;$('accountAuth').hidden=false;$('topAccountAvatar').textContent='A';$('topAccountLabel').textContent='Account';showAccountView('login');say('You have logged out.');await refreshPublic();
   });
   $('accountRefresh').addEventListener('click',refreshAccounts);
   $('openClanAdmin').addEventListener('click',function(){accountModal.hidden=true;openAdmin();});
