@@ -790,10 +790,10 @@ img{max-width:100%}
           <div class="profile-fields">
             <label>Username<input id="accountProfileUsername" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required></label>
             <label>About me<textarea id="accountProfileBio" maxlength="180" placeholder="A short introduction (optional)"></textarea></label>
-            <label>Change profile picture<input id="accountAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+            <label>Change profile picture<input id="accountAvatarFile" type="file" accept="image/*"></label>
           </div>
           <button type="submit">Save profile</button>
-          <small class="upload-hint">Your picture, username and bio appear in the public Members list. JPG, PNG, WEBP or GIF · Max 2 MB</small>
+          <small class="upload-hint">Your picture, username and bio appear in the public Members list. Choose a photo up to 15 MB. Large photos are resized automatically.</small>
         </form>
         <form id="changePasswordForm" class="profile-settings" autocomplete="off">
           <h3>Change password</h3>
@@ -1694,22 +1694,59 @@ img{max-width:100%}
     }
   });
   var encodeImage=async function(file){
-    if(!file)return null;if(file.size>2*1024*1024)throw new Error('Each image must be under 2 MB.');
-    var bytes=new Uint8Array(await file.arrayBuffer()),binary='';
+    if(!file)return null;
+    if(file.size>15*1024*1024)throw new Error('Choose an image smaller than 15 MB.');
+    var type=file.type||'';
+    var supported=['image/jpeg','image/png','image/webp','image/gif'];
+    var output=file;
+    // Keep small supported files unchanged. Resize/compress large phone photos
+    // and browser-supported HEIC/other image formats before sending them.
+    if(!supported.includes(type)||file.size>1800*1024){
+      var bitmap;
+      try{
+        if(window.createImageBitmap)bitmap=await createImageBitmap(file);
+      }catch(_){}
+      var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      if(!ctx)throw new Error('Your browser could not prepare that picture. Try a JPG or PNG.');
+      var width=bitmap?bitmap.width:0,height=bitmap?bitmap.height:0,objectUrl=null,img=null;
+      if(!bitmap){
+        objectUrl=URL.createObjectURL(file);
+        img=new Image();
+        try{
+          await new Promise(function(resolve,reject){img.onload=resolve;img.onerror=reject;img.src=objectUrl;});
+          width=img.naturalWidth;height=img.naturalHeight;
+        }catch(_){
+          URL.revokeObjectURL(objectUrl);
+          throw new Error('This image format is not supported by your browser. Please choose a JPG or PNG.');
+        }
+      }
+      if(!width||!height){if(objectUrl)URL.revokeObjectURL(objectUrl);throw new Error('Could not read that picture. Try another image.');}
+      var scale=Math.min(1,512/Math.max(width,height));
+      canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bitmap||img,0,0,canvas.width,canvas.height);
+      if(bitmap&&bitmap.close)bitmap.close();
+      if(objectUrl)URL.revokeObjectURL(objectUrl);
+      output=await new Promise(function(resolve){canvas.toBlob(resolve,'image/jpeg',.86);});
+      if(!output)throw new Error('Could not prepare that picture. Try a JPG or PNG.');
+      if(output.size>2*1024*1024)throw new Error('That picture is still too large. Please choose a smaller image.');
+      type='image/jpeg';
+    }
+    var bytes=new Uint8Array(await output.arrayBuffer()),binary='';
     for(var i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
-    return {base64:btoa(binary),type:file.type};
+    return {base64:btoa(binary),type:type};
   };
   $('profileSettingsForm').addEventListener('submit',async function(e){
     e.preventDefault();
     var file=$('accountAvatarFile').files[0];
     var submit=e.target.querySelector('button[type="submit"]');
-    if(file&&!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){
-      say('Please choose a JPG, PNG, WEBP or GIF profile picture.');
+    if(file&&(!file.type||!file.type.startsWith('image/'))){
+      say('Please choose an image file for your profile picture.');
       return;
     }
     submit.disabled=true;
     try{
-      say('Saving profile…');
+      say(file?'Preparing and saving your profile picture…':'Saving profile…');
       var image=file?await encodeImage(file):null;
       var payload={username:$('accountProfileUsername').value.trim(),bio:$('accountProfileBio').value.trim()};
       if(image){payload.image_base64=image.base64;payload.image_type=image.type;}
