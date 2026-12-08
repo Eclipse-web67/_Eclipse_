@@ -703,7 +703,7 @@ img{max-width:100%}
     <h2 class="split">How to try out</h2>
     <ol class="rules">
       <li><span><strong>Meet the minimum requirements.</strong> You must be at least Diamond II rank and Level 250 in RIVALS to try out.</span></li>
-      <li><span><strong>Watch for the invite.</strong> Our official Discord invite and tryout announcement are coming soon.</span></li>
+      <li><span><strong>Watch for the invite.</strong> Join our Discord for clan updates and watch for tryout announcements.</span></li>
       <li><span><strong>Apply when applications open.</strong> Follow the instructions posted by the _Eclipse_ team.</span></li>
       <li><span><strong>Attend your tryout.</strong> Show your RIVALS skills, communication and ability to work with a team.</span></li>
       <li><span><strong>Wait for the result.</strong> The team will share the next steps after tryouts are reviewed.</span></li>
@@ -864,7 +864,7 @@ img{max-width:100%}
         <span class="mark" aria-hidden="true"></span>
         <strong>_Eclipse_</strong>
         <p>A Roblox RIVALS clan with one ambition: become WeChat’s #1.</p>
-        <a class="btn" data-discord href="#join">Discord invite coming soon</a>
+        <a class="btn" data-discord href="https://discord.gg/xtjxkC4wF" target="_blank" rel="noopener noreferrer">Join Discord</a>
       </div>
       <nav aria-label="Footer"><h4>The clan</h4><a href="#about">About</a><a href="#roster">Members</a><a href="#rules">Tryouts</a><a href="#faq">FAQ</a><a href="#join">Join</a><a href="#account" data-open-account>Member</a></nav>
       <nav aria-label="Social"><h4>Community</h4><a data-discord href="#join">Discord<i>↗</i></a><a data-soc="youtube" href="#join">YouTube<i>↗</i></a><a data-soc="twitch" href="#join">Twitch<i>↗</i></a><a data-soc="x" href="#join">X<i>↗</i></a></nav>
@@ -1518,7 +1518,16 @@ img{max-width:100%}
       try{var own=await callAdmin('my_player');myPlayerId=own.player?own.player.id:null;}catch(_){myPlayerId=null;}
     }else myPlayerId=null;
     var p=await db.from('players').select('*').order('sort_order').order('display_name');
-    if(!p.error)renderPlayers(p.data||[]);
+    if(!p.error){
+      var playerRows=p.data||[];
+      try{
+        var publicAccounts=await callAccounts('public_members');
+        var avatarByPlayer={};
+        (publicAccounts.members||[]).forEach(function(member){if(member.player_id&&member.avatar_url)avatarByPlayer[member.player_id]=member.avatar_url;});
+        playerRows=playerRows.map(function(player){return avatarByPlayer[player.id]?Object.assign({},player,{avatar_url:avatarByPlayer[player.id]}):player;});
+      }catch(_){}
+      renderPlayers(playerRows);
+    }
     var m=await db.from('matches').select('*').order('played_at',{ascending:false}).order('created_at',{ascending:false});
     if(!m.error)renderMatches(m.data||[]);
   };
