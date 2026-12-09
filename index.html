@@ -1518,6 +1518,24 @@ img{max-width:100%}
       var first=$('playerForm').querySelector('input');if(first)first.focus({preventScroll:true});
     }catch(error){say(error.message);}
   };
+  var openOwnerPlayerForm=async function(playerId){
+    if(!currentProfile||currentProfile.role!=='owner'||currentProfile.status!=='approved'){openAccount();say('Log in with the Owner account to edit player information.');return;}
+    try{
+      var result=await db.from('players').select('*').eq('id',playerId).single();
+      if(result.error)throw result.error;
+      var player=result.data;
+      currentPlayerEditId=player.id;
+      $('playerForm').reset();
+      $('playerName').value=player.display_name||'';
+      $('playerRank').value=player.rank||'';
+      $('playerLevel').value=player.level==null?'':player.level;
+      $('playerModalTitle').textContent='Edit player';
+      $('playerForm').querySelector('button[type="submit"]').textContent='Save changes';
+      playerModal.hidden=false;
+      document.body.style.overflow='hidden';
+      var first=$('playerForm').querySelector('input');if(first)first.focus({preventScroll:true});
+    }catch(error){say(error.message||'Could not load player profile.');}
+  };
   var openFormModal=function(formId){
     if(!currentProfile||currentProfile.role!=='owner'||currentProfile.status!=='approved'){openAccount();say('Log in with the Owner account to manage clan records.');return;}
     if(formId==='playerForm'){
@@ -1548,7 +1566,8 @@ img{max-width:100%}
       if(add.dataset.openForm==='playerForm'&&(!currentProfile||currentProfile.status!=='approved')){openAccount();say('Log in with an approved account to join the members.');return;}
       openAdmin(add.dataset.openForm);return;
     }
-    if(e.target.closest('[data-edit-my-player]')){openMemberPlayerForm();return;}
+    var memberAvatar=e.target.closest('[data-edit-my-player]');if(memberAvatar){e.preventDefault();openMemberPlayerForm();return;}
+    var ownerAvatar=e.target.closest('[data-edit-player]');if(ownerAvatar){e.preventDefault();openOwnerPlayerForm(ownerAvatar.dataset.editPlayer);return;}
     if(e.target.closest('[data-close-admin]'))closeAll();
   });
   document.addEventListener('keydown',function(e){
@@ -1847,8 +1866,6 @@ img{max-width:100%}
     }catch(error){say(error.message);}
   });
   document.addEventListener('click',async function(e){
-    var edit=e.target.closest('[data-edit-player]');
-    if(edit){try{var result=await db.from('players').select('*').eq('id',edit.dataset.editPlayer).single();if(result.error)throw result.error;var player=result.data;currentPlayerEditId=player.id;$('playerForm').reset();$('playerName').value=player.display_name||'';$('playerRank').value=player.rank||'';$('playerLevel').value=player.level==null?'':player.level;$('playerModalTitle').textContent='Edit player';$('playerForm').querySelector('button[type="submit"]').textContent='Save changes';playerModal.hidden=false;document.body.style.overflow='hidden';}catch(error){say(error.message||'Could not load player profile.');}return;}
     var p=e.target.closest('[data-del-player]'),m=e.target.closest('[data-del-match]');
     if(p){if(!confirm('Remove this member from the Members section?'))return;try{await callAdmin('delete_player',{id:p.dataset.delPlayer});say('Player removed.');await refreshAdmin();await refreshPublic();}catch(error){say(error.message);}}
     if(m){if(!confirm('Remove this match record?'))return;try{await callAdmin('delete_match',{id:m.dataset.delMatch});say('Match removed.');await refreshAdmin();await refreshPublic();}catch(error){say(error.message);}}
