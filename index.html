@@ -285,7 +285,7 @@ h2{text-wrap:balance}
 #admin .admin-status{color:#c9c9c9;min-height:1.5em;margin:.8rem 0}
 #admin .upload-hint{color:#aaa;font-size:.82rem;margin-top:-.6rem}
 #admin input[type="file"]{padding:.65rem;background:#080808a8}
-.av{overflow:hidden;padding:0}
+.av{overflow:hidden;padding:0}.player-avatar-trigger{appearance:none;-webkit-appearance:none;color:inherit;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}.player-avatar-trigger:hover{transform:scale(1.06);border-color:rgba(255,255,255,.85);box-shadow:0 0 0 3px rgba(255,255,255,.1)}.player-avatar-trigger:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 #admin .admin-record{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid #ffffff22}
 #admin .admin-record small{display:block;color:#aaa}
@@ -1574,8 +1574,8 @@ img{max-width:100%}
       var playerDetails=detailsContent?'<details class="player-info"><summary>Player details</summary><div class="player-detail-content">'+detailsContent+'</div></details>':'';
       var isOwner=currentProfile&&currentProfile.role==='owner'&&currentProfile.status==='approved';
       var isOwnPlayer=currentProfile&&currentProfile.role==='member'&&currentProfile.status==='approved'&&myPlayerId&&x.id===myPlayerId;
-      var edit=isOwner?'<button class="player-edit" type="button" data-edit-player="'+x.id+'" aria-label="Edit '+esc(x.display_name)+' profile">Edit profile</button>':isOwnPlayer?'<button class="player-edit" type="button" data-edit-my-player aria-label="Edit your Members profile">Edit profile</button>':'';
-      return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span>'+edit+playerDetails+'</li>';
+      var avatarControl=isOwner?'<button class="av player-avatar-trigger" type="button" data-edit-player="'+x.id+'" aria-label="Edit '+esc(x.display_name)+' player information">'+avatar+'</button>':isOwnPlayer?'<button class="av player-avatar-trigger" type="button" data-edit-my-player aria-label="Edit your player information">'+avatar+'</button>':'<span class="av" aria-hidden="true">'+avatar+'</span>';
+      return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span>'+avatarControl+'<span class="h">'+esc(x.display_name)+'</span>'+playerDetails+'</li>';
     }).join(''):'<li class="empty-row">Member profiles will appear here as people join _Eclipse_.</li>';
   };
   var renderMatches=function(rows){
