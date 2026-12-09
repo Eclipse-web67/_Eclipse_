@@ -1557,7 +1557,7 @@ img{max-width:100%}
     var p=await db.from('players').select('*').order('display_name');
     var m=await db.from('matches').select('*').order('played_at',{ascending:false});
     if(p.error||m.error){say('Could not load management records.');return;}
-    $('adminPlayers').innerHTML=(p.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.display_name)+'<small>'+esc([x.rank,x.level!=null?'Level '+x.level:''].filter(Boolean).join(' · '))+'</small></span><button class="secondary" data-del-player="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No players yet.</p>';
+    $('adminPlayers').innerHTML=(p.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.display_name)+'<small>'+esc([x.rank,x.level!=null?'Level '+x.level:''].filter(Boolean).join(' · '))+'</small></span><span class="admin-record-actions"><button class="secondary" data-edit-player="'+x.id+'" type="button">Edit</button><button class="secondary" data-del-player="'+x.id+'" type="button">Delete</button></span></div>';}).join('')||'<p>No players yet.</p>';
     $('adminMatches').innerHTML=(m.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.opponent)+'<small>'+esc(dateText(x.played_at)+' · '+x.our_score+'–'+x.opponent_score)+'</small></span><button class="secondary" data-del-match="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No matches yet.</p>';
   };
   var renderAccount=async function(){
@@ -1796,6 +1796,8 @@ img{max-width:100%}
     }catch(error){say(error.message);}
   });
   document.addEventListener('click',async function(e){
+    var edit=e.target.closest('[data-edit-player]');
+    if(edit){try{var result=await db.from('players').select('*').eq('id',edit.dataset.editPlayer).single();if(result.error)throw result.error;var player=result.data;currentPlayerEditId=player.id;$('playerForm').reset();$('playerName').value=player.display_name||'';$('playerRank').value=player.rank||'';$('playerLevel').value=player.level==null?'':player.level;$('playerModalTitle').textContent='Edit player';$('playerForm').querySelector('button[type="submit"]').textContent='Save changes';playerModal.hidden=false;document.body.style.overflow='hidden';}catch(error){say(error.message||'Could not load player profile.');}return;}
     var p=e.target.closest('[data-del-player]'),m=e.target.closest('[data-del-match]');
     if(p){if(!confirm('Remove this member from the Members section?'))return;try{await callAdmin('delete_player',{id:p.dataset.delPlayer});say('Player removed.');await refreshAdmin();await refreshPublic();}catch(error){say(error.message);}}
     if(m){if(!confirm('Remove this match record?'))return;try{await callAdmin('delete_match',{id:m.dataset.delMatch});say('Match removed.');await refreshAdmin();await refreshPublic();}catch(error){say(error.message);}}
