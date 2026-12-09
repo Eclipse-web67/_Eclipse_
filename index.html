@@ -680,7 +680,7 @@ img{max-width:100%}
 
 <section id="roster"><div class="wrap">
   <div class="panel glass reveal" data-from="1">
-    <div class="manage-heading"><h2 class="split">Members</h2><button class="add-inline" type="button" data-open-form="playerForm" aria-label="Add player">+</button></div>
+    <div class="manage-heading"><h2 class="split">Members</h2><button id="publicAddPlayer" class="add-inline" type="button" data-open-form="playerForm" aria-label="Add player" hidden>+</button></div>
     <ul class="roster" aria-label="Eclipse members" aria-live="polite">
       <li class="empty-row">Member profiles will appear here as people join _Eclipse_.</li>
     </ul>
@@ -1561,7 +1561,7 @@ img{max-width:100%}
     $('adminMatches').innerHTML=(m.data||[]).map(function(x){return '<div class="admin-record"><span>'+esc(x.opponent)+'<small>'+esc(dateText(x.played_at)+' · '+x.our_score+'–'+x.opponent_score)+'</small></span><button class="secondary" data-del-match="'+x.id+'" type="button">Delete</button></div>';}).join('')||'<p>No matches yet.</p>';
   };
   var renderAccount=async function(){
-    $('accountAuth').hidden=true;$('accountLogged').hidden=false;$('publicAddMatch').hidden=currentProfile.role!=='owner'||currentProfile.status!=='approved';
+    $('accountAuth').hidden=true;$('accountLogged').hidden=false;$('publicAddMatch').hidden=currentProfile.role!=='owner'||currentProfile.status!=='approved';$('publicAddPlayer').hidden=currentProfile.status!=='approved'||!['owner','member'].includes(currentProfile.role);
     var initials=currentProfile.username.slice(0,2).toUpperCase();
     var avatar=currentProfile.avatar_url?'<img src="'+esc(currentProfile.avatar_url)+'" alt="'+esc(currentProfile.username)+' profile picture" decoding="async">':esc(initials);
     var topAvatar=$('topAccountAvatar');if(topAvatar)topAvatar.innerHTML=currentProfile.avatar_url?'<img src="'+esc(currentProfile.avatar_url)+'" alt="">':esc(initials);
@@ -1655,7 +1655,7 @@ img{max-width:100%}
     }catch(error){say(error.message);}
   });
   $('accountLogout').addEventListener('click',async function(){
-    stopApprovalCheck();await db.auth.signOut();session=null;currentProfile=null;myPlayerId=null;currentPlayerEditId=null;$('publicAddMatch').hidden=true;$('accountLogged').hidden=true;$('accountAuth').hidden=false;$('topAccountAvatar').textContent='A';$('topAccountLabel').textContent='Account';showAccountView('login');say('You have logged out.');await refreshPublic();
+    stopApprovalCheck();await db.auth.signOut();session=null;currentProfile=null;myPlayerId=null;currentPlayerEditId=null;$('publicAddMatch').hidden=true;$('publicAddPlayer').hidden=true;$('accountLogged').hidden=true;$('accountAuth').hidden=false;$('topAccountAvatar').textContent='A';$('topAccountLabel').textContent='Account';showAccountView('login');say('You have logged out.');await refreshPublic();
   });
   $('accountRefresh').addEventListener('click',refreshAccounts);
   $('openClanAdmin').addEventListener('click',function(){accountModal.hidden=true;openAdmin();});
