@@ -462,22 +462,24 @@ h2{text-wrap:balance}
 
 /* ---------- unified member card controls ---------- */
 .roster li.roster-player{grid-template-columns:2rem 2.4rem minmax(0,1fr) auto;align-items:center;gap:.7rem}
-.roster-player .player-info{grid-column:1/-1;grid-row:auto;justify-self:stretch;width:100%;margin:.35rem 0 0}
-.roster-player .player-info summary,.roster-player .player-edit{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:.65rem .9rem;border:1px solid rgba(255,255,255,.2);border-radius:11px;background:rgba(255,255,255,.065);color:#fff;font:650 .84rem var(--body);cursor:pointer;transition:background .2s,border-color .2s}
-.roster-player .player-info summary{justify-content:space-between;width:100%}
-.roster-player .player-info summary::after{content:"⌄";font-size:1rem;transition:transform .2s}
-.roster-player .player-info[open] summary::after{transform:rotate(180deg)}
-.roster-player .player-edit{grid-column:4;grid-row:1;min-width:108px;white-space:nowrap}
-.roster-player .player-info summary:hover,.roster-player .player-edit:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.42)}
+.roster-player .player-info{grid-column:4;grid-row:1;position:relative;justify-self:end;width:auto;margin:0}
+.roster-player .player-info summary{list-style:none;display:grid;place-items:center;width:2.4rem;height:2.4rem;min-width:2.4rem;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;font-size:0;transition:background .18s}
+.roster-player .player-info summary::-webkit-details-marker{display:none}
+.roster-player .player-info summary::after{content:"›";font:400 2rem/1 var(--body);transform:translateY(-1px);transition:transform .18s}
+.roster-player .player-info[open] summary::after{transform:rotate(90deg)}
+.roster-player .player-info summary:hover,.roster-player .player-info[open] summary{background:rgba(255,255,255,.12)}
 .roster-player .player-info summary:focus-visible,.roster-player .player-edit:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.roster-player .player-detail-content{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.55rem}
+.roster-player .player-detail-content{position:absolute;z-index:8;top:calc(100% + .45rem);right:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;width:min( min(520px, 82vw), calc(100vw - 2.5rem));padding:.75rem;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(12,12,15,.98);box-shadow:0 12px 35px rgba(0,0,0,.55)}
 .roster-player .player-detail-content span{padding:.48rem .7rem;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(255,255,255,.06);font-size:.82rem}
 .roster-player .player-detail-content img{display:block;flex:1 1 100%;width:100%;max-width:100%;max-height:520px;box-sizing:border-box;object-fit:contain;margin-top:.15rem;padding:.5rem;border:1px solid rgba(255,255,255,.2);border-radius:13px;background:#101014}
+.roster-player .player-edit{grid-column:3;grid-row:2;justify-self:start;min-height:36px;padding:.4rem .75rem;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:rgba(255,255,255,.07);color:#fff;font:650 .8rem var(--body);cursor:pointer}
+.roster-player .player-edit:hover{background:rgba(255,255,255,.15)}
 @media(max-width:700px){
  .roster li.roster-player{grid-template-columns:2.4rem minmax(0,1fr) auto;gap:.55rem}
  .roster-player .n{display:none}
- .roster-player .player-edit{grid-column:3;grid-row:1;min-width:94px;padding:.55rem .65rem}
- .roster-player .player-info{grid-column:1/-1;margin-top:.35rem}
+ .roster-player .player-info{grid-column:3;grid-row:1}
+ .roster-player .player-edit{grid-column:2;grid-row:2}
+ .roster-player .player-detail-content{width:min( min(520px, 82vw), calc(100vw - 2.5rem))}
 }
 /* ---------- final usability and responsive polish ---------- */
 html{scroll-padding-top:6.5rem}
@@ -1570,7 +1572,9 @@ img{max-width:100%}
       var detailsContent=info.map(function(v){return '<span>'+esc(v)+'</span>';}).join('');
       if(x.stats_image_url)detailsContent+='<img src="'+esc(x.stats_image_url)+'" alt="'+esc(x.display_name)+' stats image" loading="lazy">';
       var playerDetails=detailsContent?'<details class="player-info"><summary>Player details</summary><div class="player-detail-content">'+detailsContent+'</div></details>':'';
-      var edit=myPlayerId&&x.id===myPlayerId?'<button class="player-edit" type="button" data-edit-my-player aria-label="Edit your Members profile">Edit profile</button>':'';
+      var isOwner=currentProfile&&currentProfile.role==='owner'&&currentProfile.status==='approved';
+      var isOwnPlayer=currentProfile&&currentProfile.role==='member'&&currentProfile.status==='approved'&&myPlayerId&&x.id===myPlayerId;
+      var edit=isOwner?'<button class="player-edit" type="button" data-edit-player="'+x.id+'" aria-label="Edit '+esc(x.display_name)+' profile">Edit profile</button>':isOwnPlayer?'<button class="player-edit" type="button" data-edit-my-player aria-label="Edit your Members profile">Edit profile</button>':'';
       return '<li class="roster-player"><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="av" aria-hidden="true">'+avatar+'</span><span class="h">'+esc(x.display_name)+'</span>'+edit+playerDetails+'</li>';
     }).join(''):'<li class="empty-row">Member profiles will appear here as people join _Eclipse_.</li>';
   };
