@@ -405,6 +405,27 @@ h2{text-wrap:balance}
 .password-field input{flex:1;min-width:0;padding:.7rem .8rem;border:1px solid rgba(255,255,255,.18);border-radius:11px;background:rgba(255,255,255,.06)}
 .password-field .password-toggle{padding:.55rem .8rem;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font:500 .85rem var(--body);cursor:pointer}
 @media(max-width:640px){.profile-settings{grid-template-columns:1fr}.profile-settings button{width:100%}}
+/* ---------- account dashboard layout ---------- */
+#account .account-dashboard{display:grid;gap:1rem;margin-top:1.35rem}
+#account .account-dashboard #accountNotice{margin:0}
+#account .account-section{min-width:0;padding:1.15rem;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
+#account .account-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:.9rem}
+#account .account-section-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#c9c9d0;font:700 .75rem var(--body);font-variant-numeric:tabular-nums}
+#account .account-section-heading h3{margin:0!important;font:800 1.15rem var(--display)!important}
+#account .account-section-heading p{margin:.12rem 0 0;color:#96969f;font-size:.84rem;line-height:1.4}
+#account .account-section .profile-settings{margin:0;padding:0;border:0;border-radius:0;background:transparent}
+#account .account-section .profile-settings h3{margin:0}
+#account .account-section .profile-settings .profile-fields{gap:.8rem}
+#account .account-section .profile-settings>button{width:100%;min-height:46px}
+#account .owner-account-section>.admin-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:.6rem;margin:0}
+#account .owner-account-section .account-subheading{margin:1.2rem 0 .65rem;font:700 1rem var(--display)}
+#account .account-footer-actions{display:flex;justify-content:flex-end;padding-top:.15rem}
+#account .account-footer-actions button{min-width:120px}
+@media(max-width:640px){
+ #account .account-section{padding:1rem}
+ #account .owner-account-section>.admin-actions{grid-template-columns:1fr}
+ #account .account-footer-actions button{width:100%}
+}
 /* account and approval panel */
 .account-tabs{display:flex;flex-wrap:wrap;margin:0 0 1.2rem!important}
 .account-tabs button{flex:1 1 auto}
@@ -783,34 +804,40 @@ img{max-width:100%}
           <div class="admin-actions"><button type="submit">Create Owner account</button></div>
         </form>
       </div>
-      <div id="accountLogged" hidden>
+      <div id="accountLogged" class="account-dashboard" hidden>
         <div id="accountIdentity" class="admin-record"></div>
-        <h3>Account settings</h3>
-        <form id="profileSettingsForm" class="profile-settings">
-          <div class="profile-fields">
-            <label>Username<input id="accountProfileUsername" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required></label>
-            <label>About me<textarea id="accountProfileBio" maxlength="180" placeholder="A short introduction (optional)"></textarea></label>
-            <label>Change profile picture<input id="accountAvatarFile" type="file" accept="image/*"></label>
-          </div>
-          <button type="submit">Save profile</button>
-          <small class="upload-hint">Your picture, username and bio appear in the public Members list. Choose a photo up to 15 MB. Large photos are resized automatically.</small>
-        </form>
-        <form id="changePasswordForm" class="profile-settings" autocomplete="off">
-          <h3>Change password</h3>
-          <div class="profile-fields">
-            <label>Current password<span class="password-field"><input id="accountCurrentPassword" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="accountCurrentPassword" aria-pressed="false">Show</button></span></label>
-            <label>New password<span class="password-field"><input id="accountNewPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="accountNewPassword" aria-pressed="false">Show</button></span></label>
-            <label>Confirm new password<span class="password-field"><input id="accountConfirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="accountConfirmPassword" aria-pressed="false">Show</button></span></label>
-          </div>
-          <button type="submit">Update password</button>
-          <small class="upload-hint">Use 8–72 characters. Your current password is required to confirm the change.</small>
-        </form>
         <p id="accountNotice"></p>
-        <div id="ownerAccountTools" hidden>
+        <section class="account-section" aria-labelledby="accountSettingsHeading">
+          <div class="account-section-heading"><span class="account-section-icon">01</span><div><h3 id="accountSettingsHeading">Profile</h3><p>Manage the details other members can see.</p></div></div>
+          <form id="profileSettingsForm" class="profile-settings">
+            <div class="profile-fields">
+              <label>Username<input id="accountProfileUsername" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required></label>
+              <label>About me<textarea id="accountProfileBio" maxlength="180" placeholder="A short introduction (optional)"></textarea></label>
+              <label>Profile picture<input id="accountAvatarFile" type="file" accept="image/*"></label>
+            </div>
+            <button type="submit">Save profile</button>
+            <small class="upload-hint">Your picture, username and bio appear in the public Members list. Choose a photo up to 15 MB. Large photos are resized automatically.</small>
+          </form>
+        </section>
+        <section class="account-section" aria-labelledby="accountSecurityHeading">
+          <div class="account-section-heading"><span class="account-section-icon">02</span><div><h3 id="accountSecurityHeading">Security</h3><p>Keep your account password up to date.</p></div></div>
+          <form id="changePasswordForm" class="profile-settings" autocomplete="off">
+            <div class="profile-fields">
+              <label>Current password<span class="password-field"><input id="accountCurrentPassword" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="accountCurrentPassword" aria-pressed="false">Show</button></span></label>
+              <label>New password<span class="password-field"><input id="accountNewPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="accountNewPassword" aria-pressed="false">Show</button></span></label>
+              <label>Confirm new password<span class="password-field"><input id="accountConfirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="accountConfirmPassword" aria-pressed="false">Show</button></span></label>
+            </div>
+            <button type="submit">Update password</button>
+            <small class="upload-hint">Use 8–72 characters. Your current password is required to confirm the change.</small>
+          </form>
+        </section>
+        <section id="ownerAccountTools" class="account-section owner-account-section" hidden aria-labelledby="ownerAccountsHeading">
+          <div class="account-section-heading"><span class="account-section-icon">03</span><div><h3 id="ownerAccountsHeading">Owner tools</h3><p>Manage clan settings and member access.</p></div></div>
           <div class="admin-actions"><button id="openClanAdmin" type="button">Open clan manager</button><button id="accountRefresh" class="secondary" type="button">Refresh requests</button></div>
-          <h3>Member accounts</h3><div id="accountList"></div>
-        </div>
-        <div class="admin-actions"><button id="accountLogout" class="secondary" type="button">Log out</button></div>
+          <h3 class="account-subheading">Member accounts</h3>
+          <div id="accountList"></div>
+        </section>
+        <div class="account-footer-actions"><button id="accountLogout" class="secondary" type="button">Log out</button></div>
       </div>
       <div id="accountStatus" class="admin-status" role="status" aria-live="polite"></div>
     </div>
